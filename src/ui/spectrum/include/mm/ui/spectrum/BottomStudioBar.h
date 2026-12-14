@@ -98,19 +98,28 @@ private:
     void onAppStateChanged() override;
     void timerCallback() override;
     void syncTransportUi();
+    void updateTabButtonStyles();
+    void syncShellBottomHeight();
 
     class PlaybarSplitter;
 
     SpectrumCanvas spectrumCanvas_;
     std::unique_ptr<PlaybarSplitter> playbarSplitter_;
-    int playerBarHeight_ = 62;
+    bool waveformExpanded_ = true;
+    bool eqExpanded_ = true;
+    int wavePanelHeight_ = 88;
+    int eqPanelHeight_ = 124;
+    juce::Rectangle<int> waveHeaderBounds_;
 
     juce::Component playerBar_;
     TransportIconButton btnPrev_{ TransportIconButton::Kind::prev, "|<" };
     TransportIconButton btnPlay_{ TransportIconButton::Kind::playPause, "Play" };
     TransportIconButton btnStop_{ TransportIconButton::Kind::stop, "Stop" };
     TransportIconButton btnNext_{ TransportIconButton::Kind::next, ">|" };
+    juce::Label lblTrackTitle_;
     juce::Label lblTimecode_;
+    juce::TextButton btnToggleWaveform_{ "3-Band Wave v" };
+    juce::TextButton btnToggleEq_{ "Visual EQ v" };
     TrackPlaybarWaveform playbarWaveform_;
     juce::Label lblVolIcon_;
     juce::Slider volumeSlider_;

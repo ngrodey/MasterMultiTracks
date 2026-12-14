@@ -31,6 +31,7 @@ private:
     void openExportHtmlDialog();
     void openExportZipDialog();
 
+    juce::TextButton btnToggleSidebar_{ "Library >" };
     juce::TextButton btnAnalyzeFolder_{ "Analyze Folder" };
     juce::TextButton btnAnalyzeFiles_{ "Files" };
     juce::TextButton btnNewAlbum_{ "New Album" };

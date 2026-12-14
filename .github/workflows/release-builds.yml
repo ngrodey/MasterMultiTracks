@@ -98,6 +98,7 @@ jobs:
           - **macOS (Universal Apple Silicon + Intel)**: `MasterMultiTracks-macOS-Universal.dmg` — open the DMG and drag `MasterMultiTracks.app` to Applications.
 
           ### Highlights
+          - **Spatial Producer Flow UI (v1.1.0)**: Collapsible Library sidebar (`Library >`) for maximum waveform canvas width, elevated track cards, full-width bottom 3-band DJ playback waveform (`LOW / MID / HIGH`), and independent collapsible **3-Band Wave** and **Visual EQ** tabs
           - Material Design 3 dark/light UI with 15 Coolors palettes, subtle seamless backdrop gradient, resizable panels, 3-band DJ deck waveforms, and live tri-color 4096-pt FFT EQ
           - True-peak (`dBTP`), BS.1770-4 Integrated/Short-Term/LRA (`LUFS`/`LU`), PSR, tonal band deltas, instant non-destructive trims, spot markers, and offline HTML/text reports
           - Track release tagging (ID3v2.3, WAV LIST/INFO, AIFF ID3, FLAC Vorbis Comment + embedded cover art), album builder, and full reviewed album ZIP export

@@ -65,10 +65,13 @@ public:
 
         for (const char* cid : {
                  "ui-shell-title-bar",
+                 "ui-btn-toggle-sidebar",
                  "ui-compare-rail",
                  "ui-tracklist-panel",
                  "ui-details-panel",
                  "ui-bottom-studio-bar",
+                 "wf-tab-toggle-waveform",
+                 "vz-tab-toggle-eq",
                  "vz-spectrum-panel",
                  "wf-trim-waveform",
                  "wf-trim-in-handle",

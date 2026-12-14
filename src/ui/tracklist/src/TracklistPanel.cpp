@@ -85,7 +85,7 @@ TracklistPanel::TracklistPanel()
     addAndMakeVisible(headerBar_);
 
     listBox_.setComponentID("vz-tracklist-rows");
-    listBox_.setRowHeight(56);
+    listBox_.setRowHeight(62);
     listBox_.setOpaque(false);
     addAndMakeVisible(listBox_);
 
@@ -287,16 +287,19 @@ void TracklistPanel::paintListBoxItem(int rowNumber, juce::Graphics& g,
     // M3 Tonal Row Surface (rounded 10dp opaque container pill over seamless gradient backdrop)
     const bool isPlayingRow = ctrl.player().isLoaded() && ctrl.player().currentTrackId() == tv.trackId;
 
-    const auto rowCard = juce::Rectangle<float>(4.0f, 2.0f, static_cast<float>(width) - 8.0f, static_cast<float>(height) - 4.0f);
+    const auto rowCard = juce::Rectangle<float>(6.0f, 3.0f, static_cast<float>(width) - 12.0f, static_cast<float>(height) - 6.0f);
     const juce::Colour bg = rowIsSelected ? pal.bgRowSelected
                                           : ((rowNumber % 2 == 0) ? pal.bgRow : pal.bgRowAlt);
     g.setColour(bg);
-    g.fillRoundedRectangle(rowCard, 10.0f);
+    g.fillRoundedRectangle(rowCard, 11.0f);
+
+    g.setColour(rowIsSelected ? pal.accent.withAlpha(0.65f) : pal.borderSubtle.withAlpha(0.65f));
+    g.drawRoundedRectangle(rowCard, 11.0f, rowIsSelected ? 1.25f : 1.0f);
 
     if (rowIsSelected || isPlayingRow)
     {
         g.setColour(pal.accent);
-        g.fillRoundedRectangle(rowCard.getX() + 1.5f, rowCard.getY() + 8.0f, 3.0f, rowCard.getHeight() - 16.0f, 1.5f);
+        g.fillRoundedRectangle(rowCard.getX() + 1.5f, rowCard.getY() + 9.0f, 3.0f, rowCard.getHeight() - 18.0f, 1.5f);
     }
 
     const auto cols = computeColumns(width, height);

@@ -22,6 +22,14 @@ TitleBarPanel::TitleBarPanel()
         addAndMakeVisible(b);
     };
 
+    setupBtn(btnToggleSidebar_, "ui-btn-toggle-sidebar", [this]
+    {
+        if (auto* sw = dynamic_cast<app::ShellWindow*>(getTopLevelComponent()))
+        {
+            sw->toggleLeftPaneCollapsed();
+            syncFromState();
+        }
+    });
     setupBtn(btnAnalyzeFolder_, "am-btn-analyze-folder", [this] { openFolderPicker(); });
     setupBtn(btnAnalyzeFiles_,  "am-btn-analyze-files",  [this] { openFilesPicker(); });
     setupBtn(btnNewAlbum_,      "wf-btn-new-album",      [] { AppController::instance().createNewAlbum({}); });
@@ -92,7 +100,7 @@ TitleBarPanel::TitleBarPanel()
     setupBtn(chipClip_,     "cc-chip-clip",         [] { AppController::instance().toggleFilterClip(); });
 
     // M3 shape roles: Filter Chips use 8dp rounded shape; Outlined secondary controls get hairline borders
-    for (auto* chip : { &btnTargetDisplay_, &btnAbExclude_, &chipLoud_, &chipQuiet_, &chipClip_, &btnCloudStatus_ })
+    for (auto* chip : { &btnToggleSidebar_, &btnTargetDisplay_, &btnAbExclude_, &chipLoud_, &chipQuiet_, &chipClip_, &btnCloudStatus_ })
         chip->getProperties().set("mmShape", "chip");
     for (auto* outBtn : { &btnExportHtml_, &btnExportZip_, &btnCopyReport_, &btnViews_, &btnTheme_, &btnZoomOut_, &btnZoomReset_, &btnZoomIn_ })
         outBtn->getProperties().set("mmOutlined", true);
@@ -165,6 +173,17 @@ void TitleBarPanel::syncFromState()
     // - Primary Filled Pill (Analyze Folder): primary + onPrimary
     // - Tonal Pills (Files, +Tracks, Refresh): secondaryContainer + onSecondaryContainer
     // - Outlined Pills (Export, Copy, Views, Theme, Zoom): surfaceContainer + onSurface
+    const bool sidebarOpen = [this]() -> bool
+    {
+        if (auto* sw = dynamic_cast<app::ShellWindow*>(getTopLevelComponent()))
+            return !sw->isLeftPaneCollapsed();
+        return false;
+    }();
+    btnToggleSidebar_.setButtonText(sidebarOpen ? "Library v" : "Library >");
+    styleButton(btnToggleSidebar_,
+                sidebarOpen ? pal.primaryContainer : pal.bgSurface,
+                sidebarOpen ? pal.onPrimaryContainer : pal.textPrimary);
+
     styleButton(btnAnalyzeFolder_, pal.accent, pal.onAccent);
 
     for (auto* b : { &btnAnalyzeFiles_, &btnNewAlbum_, &btnAddTracks_, &btnRefresh_, &btnTargetReset_ })
@@ -301,14 +320,15 @@ void TitleBarPanel::resized()
     auto r = getLocalBounds().reduced(12, 8);
     auto top = r.removeFromTop(30);
 
-    btnAnalyzeFolder_.setBounds(top.removeFromLeft(110)); top.removeFromLeft(5);
-    btnAnalyzeFiles_.setBounds(top.removeFromLeft(48));   top.removeFromLeft(5);
-    btnNewAlbum_.setBounds(top.removeFromLeft(84));       top.removeFromLeft(5);
-    btnAddTracks_.setBounds(top.removeFromLeft(70));      top.removeFromLeft(5);
-    btnRefresh_.setBounds(top.removeFromLeft(66));        top.removeFromLeft(8);
-    btnExportHtml_.setBounds(top.removeFromLeft(84));     top.removeFromLeft(5);
-    btnExportZip_.setBounds(top.removeFromLeft(82));      top.removeFromLeft(5);
-    btnCopyReport_.setBounds(top.removeFromLeft(86));
+    btnToggleSidebar_.setBounds(top.removeFromLeft(78));  top.removeFromLeft(6);
+    btnAnalyzeFolder_.setBounds(top.removeFromLeft(108)); top.removeFromLeft(5);
+    btnAnalyzeFiles_.setBounds(top.removeFromLeft(46));   top.removeFromLeft(5);
+    btnNewAlbum_.setBounds(top.removeFromLeft(80));       top.removeFromLeft(5);
+    btnAddTracks_.setBounds(top.removeFromLeft(68));      top.removeFromLeft(5);
+    btnRefresh_.setBounds(top.removeFromLeft(62));        top.removeFromLeft(8);
+    btnExportHtml_.setBounds(top.removeFromLeft(82));     top.removeFromLeft(5);
+    btnExportZip_.setBounds(top.removeFromLeft(78));      top.removeFromLeft(5);
+    btnCopyReport_.setBounds(top.removeFromLeft(84));
 
     // Right side: M3 Zoom cluster + Theme + Palette + Views
     btnZoomIn_.setBounds(top.removeFromRight(26));        top.removeFromRight(3);

@@ -214,7 +214,15 @@ namespace mm::app
 
     void ShellWindow::setBottomPaneHeight(int h)
     {
-        bottomPaneH_ = std::clamp(h, 128, 520);
+        bottomPaneH_ = std::clamp(h, 44, 520);
+        resized();
+    }
+
+    void ShellWindow::setLeftPaneCollapsed(bool collapsed)
+    {
+        if (leftPaneCollapsed_ == collapsed)
+            return;
+        leftPaneCollapsed_ = collapsed;
         resized();
     }
 
@@ -295,19 +303,19 @@ namespace mm::app
         juce::Rectangle<int> area(0, 0, w, h);
 
         const int topH = std::min(80, h / 6);
-        const int maxBotH = std::max(128, h - topH - 140);
-        const int botH = std::clamp(bottomPaneH_, 128, maxBotH);
+        const int maxBotH = std::max(44, h - topH - 140);
+        const int botH = std::clamp(bottomPaneH_, 44, maxBotH);
 
         constexpr int minCenterW = 240;
         const int maxLeftW = std::max(160, w - minCenterW - 220);
-        const int leftW = std::clamp(leftPaneW_, 160, maxLeftW);
+        const int leftW = leftPaneCollapsed_ ? 0 : std::clamp(leftPaneW_, 160, maxLeftW);
         const int maxRightW = std::max(220, w - leftW - minCenterW);
         const int rightW = std::clamp(rightPaneW_, 220, maxRightW);
 
         auto topRect = area.removeFromTop(topH);
         auto botRect = area.removeFromBottom(botH);
         const auto midRect = area;
-        auto leftRect = area.removeFromLeft(leftW);
+        auto leftRect = leftW > 0 ? area.removeFromLeft(leftW) : juce::Rectangle<int>{};
         auto rightRect = area.removeFromRight(rightW);
         auto centerRect = area;
 
@@ -343,9 +351,13 @@ namespace mm::app
         constexpr int kSplitterHit = 6;
         if (leftSplitter_ != nullptr)
         {
-            leftSplitter_->setBounds(leftRect.getRight() - kSplitterHit / 2, midRect.getY(),
-                                     kSplitterHit, midRect.getHeight());
-            leftSplitter_->toFront(false);
+            leftSplitter_->setVisible(!leftPaneCollapsed_);
+            if (!leftPaneCollapsed_)
+            {
+                leftSplitter_->setBounds(leftRect.getRight() - kSplitterHit / 2, midRect.getY(),
+                                         kSplitterHit, midRect.getHeight());
+                leftSplitter_->toFront(false);
+            }
         }
         if (rightSplitter_ != nullptr)
         {

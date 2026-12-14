@@ -3,6 +3,7 @@
 
 #include "mm/app/PanelSlot.h"
 #include "mm/app/RegisterFeature.h"
+#include "mm/app/ShellModel.h"
 #include "mm/ui/palette/Palette.h"
 #include "mm/ui/palette/StudioLookAndFeel.h"
 
@@ -981,21 +982,21 @@ public:
     void mouseDown(const juce::MouseEvent& e) override
     {
         startY_ = e.getEventRelativeTo(&owner_).y;
-        startH_ = owner_.playerBarHeight_;
+        startH_ = owner_.wavePanelHeight_;
     }
 
     void mouseDrag(const juce::MouseEvent& e) override
     {
         const int curY = e.getEventRelativeTo(&owner_).y;
-        const int maxH = std::max(56, owner_.getHeight() - 56);
-        owner_.playerBarHeight_ = std::clamp(startH_ - (curY - startY_), 46, std::min(160, maxH));
+        const int maxH = std::max(58, owner_.getHeight() - 44 - 56);
+        owner_.wavePanelHeight_ = std::clamp(startH_ + (curY - startY_), 56, std::min(180, maxH));
         owner_.resized();
         owner_.repaint();
     }
 
     void mouseDoubleClick(const juce::MouseEvent&) override
     {
-        owner_.playerBarHeight_ = 62;
+        owner_.wavePanelHeight_ = 88;
         owner_.resized();
         owner_.repaint();
     }
@@ -1003,16 +1004,18 @@ public:
 private:
     BottomStudioBar& owner_;
     int startY_ = 0;
-    int startH_ = 62;
+    int startH_ = 88;
 };
 
 // ============================================================================
-// BottomStudioBar
+// BottomStudioBar — Concept B v2: Persistent Transport + Independent
+// Collapsible 3-Band DJ Playback Waveform & Visual EQ Spectrum Tabs
 // ============================================================================
 BottomStudioBar::BottomStudioBar()
 {
     setComponentID("ui-bottom-studio-bar");
     addAndMakeVisible(spectrumCanvas_);
+    addAndMakeVisible(playbarWaveform_);
 
     playerBar_.setComponentID("wf-player-bar");
     auto wireBtn = [this](juce::Button& b, const char* cid, std::function<void()> cb)
@@ -1027,12 +1030,35 @@ BottomStudioBar::BottomStudioBar()
     wireBtn(btnNext_,     "wf-btn-next",      [] { shell::AppController::instance().playNextTrack(); });
     wireBtn(btnMarkSpot_, "wf-btn-mark-spot", [] { shell::AppController::instance().handlePressSKey(); });
 
-    lblTimecode_.setComponentID("wf-player-timecode");
-    lblTimecode_.setFont(palette::studioMonoFont(12.5f, false));
-    lblTimecode_.setJustificationType(juce::Justification::centred);
-    playerBar_.addAndMakeVisible(lblTimecode_);
+    wireBtn(btnToggleWaveform_, "wf-tab-toggle-waveform", [this]
+    {
+        waveformExpanded_ = !waveformExpanded_;
+        updateTabButtonStyles();
+        syncShellBottomHeight();
+        resized();
+        repaint();
+    });
+    wireBtn(btnToggleEq_, "vz-tab-toggle-eq", [this]
+    {
+        eqExpanded_ = !eqExpanded_;
+        updateTabButtonStyles();
+        syncShellBottomHeight();
+        resized();
+        repaint();
+    });
+    btnToggleWaveform_.getProperties().set("mmShape", "chip");
+    btnToggleEq_.getProperties().set("mmShape", "chip");
+    btnMarkSpot_.getProperties().set("mmShape", "chip");
 
-    playerBar_.addAndMakeVisible(playbarWaveform_);
+    lblTrackTitle_.setComponentID("wf-player-track-title");
+    lblTrackTitle_.setFont(palette::studioFont(12.5f, true));
+    lblTrackTitle_.setJustificationType(juce::Justification::centredLeft);
+    playerBar_.addAndMakeVisible(lblTrackTitle_);
+
+    lblTimecode_.setComponentID("wf-player-timecode");
+    lblTimecode_.setFont(palette::studioMonoFont(12.0f, false));
+    lblTimecode_.setJustificationType(juce::Justification::centredLeft);
+    playerBar_.addAndMakeVisible(lblTimecode_);
 
     lblVolIcon_.setText("VOL", juce::dontSendNotification);
     lblVolIcon_.setFont(palette::studioFont(10.5f, true));
@@ -1067,13 +1093,49 @@ BottomStudioBar::~BottomStudioBar()
     shell::AppController::instance().removeListener(this);
 }
 
+void BottomStudioBar::updateTabButtonStyles()
+{
+    const auto& pal = shell::AppController::instance().paletteTokens();
+
+    btnToggleWaveform_.setButtonText(waveformExpanded_ ? "3-Band Wave v" : "3-Band Wave >");
+    btnToggleWaveform_.setColour(juce::TextButton::buttonColourId,
+                                 waveformExpanded_ ? pal.primaryContainer : pal.bgSurface);
+    btnToggleWaveform_.setColour(juce::TextButton::textColourOffId,
+                                 waveformExpanded_ ? pal.onPrimaryContainer : pal.textMuted);
+    btnToggleWaveform_.setColour(juce::TextButton::textColourOnId,
+                                 waveformExpanded_ ? pal.onPrimaryContainer : pal.textMuted);
+
+    btnToggleEq_.setButtonText(eqExpanded_ ? "Visual EQ v" : "Visual EQ >");
+    btnToggleEq_.setColour(juce::TextButton::buttonColourId,
+                           eqExpanded_ ? pal.primaryContainer : pal.bgSurface);
+    btnToggleEq_.setColour(juce::TextButton::textColourOffId,
+                           eqExpanded_ ? pal.onPrimaryContainer : pal.textMuted);
+    btnToggleEq_.setColour(juce::TextButton::textColourOnId,
+                           eqExpanded_ ? pal.onPrimaryContainer : pal.textMuted);
+}
+
+void BottomStudioBar::syncShellBottomHeight()
+{
+    constexpr int kBarH = 44;
+    int targetH = kBarH;
+    if (waveformExpanded_)
+        targetH += wavePanelHeight_;
+    if (eqExpanded_)
+        targetH += eqPanelHeight_;
+
+    if (auto* sw = dynamic_cast<app::ShellWindow*>(getTopLevelComponent()))
+        sw->setBottomPaneHeight(targetH);
+}
+
 void BottomStudioBar::onAppStateChanged()
 {
     const auto& pal = shell::AppController::instance().paletteTokens();
     btnMarkSpot_.setColour(juce::TextButton::buttonColourId, pal.secondaryContainer);
     btnMarkSpot_.setColour(juce::TextButton::textColourOffId, pal.onSecondaryContainer);
-    lblTimecode_.setColour(juce::Label::textColourId, pal.textPrimary);
+    lblTrackTitle_.setColour(juce::Label::textColourId, pal.textPrimary);
+    lblTimecode_.setColour(juce::Label::textColourId, pal.accent);
     lblVolIcon_.setColour(juce::Label::textColourId, pal.textMuted);
+    updateTabButtonStyles();
 
     syncTransportUi();
     spectrumCanvas_.repaint();
@@ -1084,8 +1146,9 @@ void BottomStudioBar::onAppStateChanged()
 void BottomStudioBar::timerCallback()
 {
     syncTransportUi();
-    spectrumCanvas_.tickLiveAnalyzer();
-    if (shell::AppController::instance().player().isPlaying())
+    if (eqExpanded_)
+        spectrumCanvas_.tickLiveAnalyzer();
+    if (waveformExpanded_ && shell::AppController::instance().player().isPlaying())
         playbarWaveform_.repaint();
 }
 
@@ -1096,13 +1159,33 @@ void BottomStudioBar::syncTransportUi()
     btnPlay_.setPlayingState(p.isPlaying());
     btnPlay_.setButtonText(p.isPlaying() ? "Pause" : "Play");
 
+    const albummodel::TrackView* displayTrack = nullptr;
+    if (p.isLoaded() && p.currentTrackId() > 0)
+    {
+        for (const auto& t : ctrl.snapshot().tracks)
+        {
+            if (t.trackId == p.currentTrackId())
+            {
+                displayTrack = &t;
+                break;
+            }
+        }
+    }
+    if (displayTrack == nullptr)
+        displayTrack = ctrl.selectedTrack();
+
+    if (displayTrack != nullptr)
+        lblTrackTitle_.setText(juce::String::fromUTF8(displayTrack->displayName.c_str()), juce::dontSendNotification);
+    else
+        lblTrackTitle_.setText("No track selected", juce::dontSendNotification);
+
     double pos = p.positionSeconds();
     double dur = p.durationSeconds();
     if (!p.isLoaded())
     {
         pos = 0.0;
-        if (const auto* tv = ctrl.selectedTrack())
-            dur = tv->full.durationSeconds;
+        if (displayTrack != nullptr)
+            dur = displayTrack->full.durationSeconds;
     }
     lblTimecode_.setText(fmtTime(pos) + " / " + fmtTime(dur), juce::dontSendNotification);
 }
@@ -1116,47 +1199,120 @@ void BottomStudioBar::paint(juce::Graphics& g)
     g.setColour(pal.border);
     g.drawLine(0.0f, 0.0f, static_cast<float>(getWidth()), 0.0f, 1.0f);
 
-    // Elevated transport bar shelf
+    // Persistent top transport & collapsible tabs shelf
     const auto pb = playerBar_.getBounds().toFloat();
-    g.setColour(pal.bgSurface.withAlpha(0.84f));
+    g.setColour(pal.bgSurface.withAlpha(0.92f));
     g.fillRect(pb);
     g.setColour(pal.borderSubtle);
-    g.drawLine(0.0f, pb.getY(), static_cast<float>(getWidth()), pb.getY(), 1.0f);
+    g.drawLine(0.0f, pb.getBottom() - 1.0f, static_cast<float>(getWidth()), pb.getBottom() - 1.0f, 1.0f);
+
+    // 3-Band DJ Playback Waveform inline header & tri-band legend
+    if (waveformExpanded_ && !waveHeaderBounds_.isEmpty())
+    {
+        auto hr = waveHeaderBounds_.toFloat();
+        g.setColour(pal.bgPanel.withAlpha(0.88f));
+        g.fillRect(hr);
+
+        auto left = hr.reduced(12.0f, 0.0f);
+        g.setFont(palette::studioMonoFont(9.5f, true));
+        g.setColour(pal.textMuted);
+        g.drawText("3-BAND DJ PLAYBACK WAVEFORM", left.removeFromLeft(184.0f), juce::Justification::centredLeft);
+
+        auto drawLegendDot = [&](juce::Colour c, const char* label, float w)
+        {
+            auto seg = left.removeFromLeft(w);
+            g.setColour(c);
+            g.fillEllipse(seg.getX(), seg.getCentreY() - 3.0f, 6.0f, 6.0f);
+            g.drawText(label, seg.withTrimmedLeft(9.0f), juce::Justification::centredLeft);
+        };
+        drawLegendDot(pal.djLow,  "LOW 20-250Hz",  86.0f);
+        drawLegendDot(pal.djMid,  "MID 250-6kHz",  86.0f);
+        drawLegendDot(pal.djHigh, "HIGH 6-20kHz",  86.0f);
+
+        g.setFont(palette::studioFont(10.0f, false));
+        g.setColour(pal.textMuted.withAlpha(0.8f));
+        g.drawText("Click / Drag to Scrub  |  Drag handles to Trim",
+                   hr.reduced(12.0f, 0.0f), juce::Justification::centredRight);
+    }
 }
 
 void BottomStudioBar::resized()
 {
     auto r = getLocalBounds();
-    const int clampedPbH = std::clamp(playerBarHeight_, 46, std::max(46, r.getHeight() - 56));
-    auto pb = r.removeFromBottom(clampedPbH);
-    spectrumCanvas_.setBounds(r);
+    constexpr int kBarH = 44;
+    auto pb = r.removeFromTop(std::min(kBarH, r.getHeight()));
     playerBar_.setBounds(pb);
 
-    if (playbarSplitter_ != nullptr)
+    // Layout persistent transport & collapsible tab toggles bar
     {
-        playbarSplitter_->setBounds(0, pb.getY() - 3, getWidth(), 6);
-        playbarSplitter_->toFront(false);
+        auto pr = pb.withZeroOrigin().reduced(12, 6);
+        auto transport = pr.removeFromLeft(138);
+        const int btnY = (transport.getHeight() - 30) / 2;
+        btnPrev_.setBounds(transport.getX(),       transport.getY() + btnY + 1, 28, 28);
+        btnPlay_.setBounds(transport.getX() + 32,  transport.getY() + btnY,     32, 30);
+        btnStop_.setBounds(transport.getX() + 68,  transport.getY() + btnY + 1, 28, 28);
+        btnNext_.setBounds(transport.getX() + 100, transport.getY() + btnY + 1, 28, 28);
+
+        // Right cluster: Volume + Visual EQ tab + 3-Band Wave tab
+        volumeSlider_.setBounds(pr.removeFromRight(84).withSizeKeepingCentre(84, 22));
+        lblVolIcon_.setBounds(pr.removeFromRight(28).withSizeKeepingCentre(28, 22));
+        pr.removeFromRight(10);
+        btnToggleEq_.setBounds(pr.removeFromRight(96).withSizeKeepingCentre(96, 26));
+        pr.removeFromRight(6);
+        btnToggleWaveform_.setBounds(pr.removeFromRight(114).withSizeKeepingCentre(114, 26));
+        pr.removeFromRight(10);
+
+        // Center-left: Track title, timecode, + Spot (S)
+        const int titleW = std::clamp(pr.getWidth() - 210, 90, 240);
+        lblTrackTitle_.setBounds(pr.removeFromLeft(titleW));
+        pr.removeFromLeft(8);
+        lblTimecode_.setBounds(pr.removeFromLeft(102));
+        pr.removeFromLeft(8);
+        btnMarkSpot_.setBounds(pr.removeFromLeft(88).withSizeKeepingCentre(88, 26));
     }
 
-    auto pr = pb.withZeroOrigin().reduced(10, 6);
-    auto transport = pr.removeFromLeft(142);
-    const int btnY = (transport.getHeight() - 32) / 2;
-    btnPrev_.setBounds(transport.getX(),      transport.getY() + btnY + 2, 28, 28);
-    btnPlay_.setBounds(transport.getX() + 33, transport.getY() + btnY,     34, 32);
-    btnStop_.setBounds(transport.getX() + 72, transport.getY() + btnY + 2, 28, 28);
-    btnNext_.setBounds(transport.getX() + 105, transport.getY() + btnY + 2, 28, 28);
+    // Collapsible panels below transport bar
+    playbarWaveform_.setVisible(waveformExpanded_);
+    spectrumCanvas_.setVisible(eqExpanded_);
+    waveHeaderBounds_ = {};
 
-    lblTimecode_.setBounds(pr.removeFromLeft(104));
-    pr.removeFromLeft(8);
+    if (waveformExpanded_ && eqExpanded_)
+    {
+        const int clampedW = std::clamp(wavePanelHeight_, 56, std::max(56, r.getHeight() - 56));
+        auto waveArea = r.removeFromTop(clampedW);
+        waveHeaderBounds_ = waveArea.removeFromTop(18);
+        playbarWaveform_.setBounds(waveArea.reduced(10, 4));
+        spectrumCanvas_.setBounds(r);
 
-    btnMarkSpot_.setBounds(pr.removeFromRight(94).withSizeKeepingCentre(94, 30));
-    pr.removeFromRight(10);
-    volumeSlider_.setBounds(pr.removeFromRight(88).withSizeKeepingCentre(88, 22));
-    lblVolIcon_.setBounds(pr.removeFromRight(28).withSizeKeepingCentre(28, 22));
-    pr.removeFromRight(10);
-
-    // The entire center span of the play bar IS the interactive track waveform!
-    playbarWaveform_.setBounds(pr);
+        if (playbarSplitter_ != nullptr)
+        {
+            playbarSplitter_->setVisible(true);
+            playbarSplitter_->setBounds(0, r.getY() - 3, getWidth(), 6);
+            playbarSplitter_->toFront(false);
+        }
+    }
+    else if (waveformExpanded_)
+    {
+        waveHeaderBounds_ = r.removeFromTop(18);
+        playbarWaveform_.setBounds(r.reduced(10, 4));
+        spectrumCanvas_.setBounds({});
+        if (playbarSplitter_ != nullptr)
+            playbarSplitter_->setVisible(false);
+    }
+    else if (eqExpanded_)
+    {
+        playbarWaveform_.setBounds({});
+        spectrumCanvas_.setBounds(r);
+        if (playbarSplitter_ != nullptr)
+            playbarSplitter_->setVisible(false);
+    }
+    else
+    {
+        playbarWaveform_.setBounds({});
+        spectrumCanvas_.setBounds({});
+        if (playbarSplitter_ != nullptr)
+            playbarSplitter_->setVisible(false);
+    }
 }
 
 namespace

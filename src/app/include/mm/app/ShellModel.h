@@ -49,6 +49,11 @@ namespace mm::app
         void setRightPaneWidth(int w);
         void setBottomPaneHeight(int h);
 
+        // Collapsible left library drawer (Concept B Spatial Producer Flow)
+        bool isLeftPaneCollapsed() const noexcept { return leftPaneCollapsed_; }
+        void setLeftPaneCollapsed(bool collapsed);
+        void toggleLeftPaneCollapsed() { setLeftPaneCollapsed(!leftPaneCollapsed_); }
+
     private:
         class PanelSplitter;
         void buildSlots();
@@ -59,9 +64,10 @@ namespace mm::app
         PanelSplitter* leftSplitter_ = nullptr;
         PanelSplitter* rightSplitter_ = nullptr;
         PanelSplitter* bottomSplitter_ = nullptr;
+        bool leftPaneCollapsed_ = true;
         int leftPaneW_ = 272;
-        int rightPaneW_ = 392;
-        int bottomPaneH_ = 236;
+        int rightPaneW_ = 384;
+        int bottomPaneH_ = 256;
         float uiScale_ = 1.0f;
     };
 } // namespace mm::app
