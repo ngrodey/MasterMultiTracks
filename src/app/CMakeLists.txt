@@ -50,7 +50,7 @@ elseif(APPLE)
     set_target_properties(mm-app PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/packaging/Info.plist.in"
         MACOSX_BUNDLE_BUNDLE_NAME "MasterMultitracks"
-        MACOSX_BUNDLE_GUI_IDENTIFIER "com.mastermultitracks.studio"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "com.freqthings.mastermultitracks"
         MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
         MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
     )

@@ -88,7 +88,9 @@ jobs:
         run: |
           ls -lh release-assets/
           NOTES=$(cat <<'EOF'
-          ## MasterMultitracks Release
+          ## MasterMultitracks by FreqThings
+
+          Offline album loudness, true-peak, tonal balance, and release studio by **FreqThings**.
 
           Download the installer/executable for your operating system below:
           - **Windows (x64)**: `MasterMultitracks-Windows-x64.exe` — double-click to launch.

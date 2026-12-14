@@ -10,7 +10,7 @@
 AppId={{B9D7B2B1-7D4C-4B2E-9F53-8E7A2D6E1041}
 AppName=MasterMultitracks
 AppVersion=1.0.0
-AppPublisher=MasterMultitracks
+AppPublisher=FreqThings
 DefaultDirName={autopf}\MasterMultitracks
 DefaultGroupName=MasterMultitracks
 OutputDir=..\dist
