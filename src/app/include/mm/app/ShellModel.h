@@ -64,7 +64,7 @@ namespace mm::app
         PanelSplitter* leftSplitter_ = nullptr;
         PanelSplitter* rightSplitter_ = nullptr;
         PanelSplitter* bottomSplitter_ = nullptr;
-        bool leftPaneCollapsed_ = true;
+        bool leftPaneCollapsed_ = false;
         int leftPaneW_ = 272;
         int rightPaneW_ = 384;
         int bottomPaneH_ = 256;

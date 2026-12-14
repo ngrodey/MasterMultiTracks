@@ -83,6 +83,41 @@ void ArtworkPreviewComponent::paint(juce::Graphics& g)
 }
 
 // ============================================================================
+// TrackDetailsPanel::AnalysisContainer — scrollable Analysis surface + sub-cards
+// ============================================================================
+class TrackDetailsPanel::AnalysisContainer : public juce::Component
+{
+public:
+    explicit AnalysisContainer(TrackDetailsPanel& owner) : owner_(owner) {}
+
+    void paint(juce::Graphics& g) override
+    {
+        const auto& pal = shell::AppController::instance().paletteTokens();
+
+        if (!owner_.lblStats_.getBounds().isEmpty())
+        {
+            const auto card = owner_.lblStats_.getBounds().toFloat().expanded(6.0f, 4.0f);
+            g.setColour(pal.bgElevated);
+            g.fillRoundedRectangle(card, 10.0f);
+            g.setColour(pal.spectrumAlbumMean.withAlpha(0.38f));
+            g.drawRoundedRectangle(card, 10.0f, 1.0f);
+        }
+
+        if (!owner_.sugContainer_.getBounds().isEmpty())
+        {
+            const auto card = owner_.sugContainer_.getBounds().toFloat().expanded(6.0f, 4.0f);
+            g.setColour(pal.waveClip.withAlpha(0.08f).overlaidWith(pal.bgWindow.withAlpha(0.85f)));
+            g.fillRoundedRectangle(card, 10.0f);
+            g.setColour(pal.waveClip.withAlpha(0.35f));
+            g.drawRoundedRectangle(card, 10.0f, 1.0f);
+        }
+    }
+
+private:
+    TrackDetailsPanel& owner_;
+};
+
+// ============================================================================
 // TrackDetailsPanel
 // ============================================================================
 TrackDetailsPanel::TrackDetailsPanel()
@@ -151,17 +186,25 @@ TrackDetailsPanel::TrackDetailsPanel()
     tabRelease_.onClick = [this] { setActiveTab(DetailsTab::releaseTags); };
     addAndMakeVisible(tabRelease_);
 
-    // Analysis widgets
-    addAndMakeVisible(trimWave_);
+    // Analysis widgets inside scrollable viewport so Mix Suggestions & Spots have generous space
+    analysisContainer_ = std::make_unique<AnalysisContainer>(*this);
+    analysisContainer_->setComponentID("vz-analysis-scroll-content");
+    analysisViewport_.setComponentID("vz-analysis-viewport");
+    analysisViewport_.setViewedComponent(analysisContainer_.get(), false);
+    analysisViewport_.setScrollBarsShown(true, false, true, false);
+    analysisViewport_.setSingleStepSizes(16, 28);
+    addAndMakeVisible(analysisViewport_);
+
+    analysisContainer_->addAndMakeVisible(trimWave_);
 
     lblStats_.setComponentID("vz-details-stats");
     lblStats_.setFont(palette::studioMonoFont(12.2f, false));
     lblStats_.setJustificationType(juce::Justification::topLeft);
-    addAndMakeVisible(lblStats_);
+    analysisContainer_->addAndMakeVisible(lblStats_);
 
-    lblSugHeader_.setText("Mix Suggestions", juce::dontSendNotification);
+    lblSugHeader_.setText("Mix Suggestions & Track Tips", juce::dontSendNotification);
     lblSugHeader_.setFont(palette::studioFont(13.5f, true));
-    addAndMakeVisible(lblSugHeader_);
+    analysisContainer_->addAndMakeVisible(lblSugHeader_);
 
     btnToggleDismissed_.setComponentID("wf-suggestions-toggle-dismissed");
     btnToggleDismissed_.onClick = [this]
@@ -170,17 +213,18 @@ TrackDetailsPanel::TrackDetailsPanel()
         rebuildSuggestionsUi();
         resized();
     };
-    addAndMakeVisible(btnToggleDismissed_);
+    analysisContainer_->addAndMakeVisible(btnToggleDismissed_);
 
     sugContainer_.setComponentID("wf-suggestions-panel");
-    addAndMakeVisible(sugContainer_);
+    analysisContainer_->addAndMakeVisible(sugContainer_);
 
-    addAndMakeVisible(spotsPanel_);
+    analysisContainer_->addAndMakeVisible(spotsPanel_);
 
     // Release & Tags widgets (kept mounted inside viewport; hidden when Analysis tab is active)
     releaseContainer_.setComponentID("wf-release-tags-panel");
     releaseViewport_.setViewedComponent(&releaseContainer_, false);
-    releaseViewport_.setScrollBarsShown(true, false);
+    releaseViewport_.setScrollBarsShown(true, false, true, false);
+    releaseViewport_.setSingleStepSizes(16, 28);
     addChildComponent(releaseViewport_);
 
     releaseContainer_.addAndMakeVisible(artworkPreview_);
@@ -297,12 +341,7 @@ void TrackDetailsPanel::onAppStateChanged()
     styleTabBtn(tabRelease_,  activeTab_ == DetailsTab::releaseTags);
 
     const bool showAnalysis = (activeTab_ == DetailsTab::analysis);
-    trimWave_.setVisible(showAnalysis);
-    lblStats_.setVisible(showAnalysis);
-    lblSugHeader_.setVisible(showAnalysis);
-    btnToggleDismissed_.setVisible(showAnalysis);
-    sugContainer_.setVisible(showAnalysis);
-    spotsPanel_.setVisible(showAnalysis);
+    analysisViewport_.setVisible(showAnalysis);
     releaseViewport_.setVisible(!showAnalysis);
 
     for (auto* b : { &btnExclude_, &btnPairToggle_, &btnToggleDismissed_,
@@ -556,6 +595,8 @@ void TrackDetailsPanel::rebuildSuggestionsUi()
         auto lbl = std::make_unique<juce::Label>();
         lbl->setText(sg.body, juce::dontSendNotification);
         lbl->setFont(palette::studioFont(12.2f, false));
+        lbl->setJustificationType(juce::Justification::centredLeft);
+        lbl->setMinimumHorizontalScale(1.0f);
         lbl->setColour(juce::Label::textColourId, sg.dismissed ? pal.textMuted : pal.textPrimary);
         lbl->setComponentID("wf-sug-item-" + juce::String(sg.ruleKind));
         sugContainer_.addAndMakeVisible(*lbl);
@@ -610,27 +651,7 @@ void TrackDetailsPanel::paint(juce::Graphics& g)
                static_cast<int>(outerCard.getX()) + 14, static_cast<int>(outerCard.getY()) + 10,
                200, 14, juce::Justification::centredLeft);
 
-    if (activeTab_ == DetailsTab::analysis)
-    {
-        if (!lblStats_.getBounds().isEmpty())
-        {
-            const auto card = lblStats_.getBounds().toFloat().expanded(6.0f, 4.0f);
-            g.setColour(pal.bgElevated);
-            g.fillRoundedRectangle(card, 10.0f);
-            g.setColour(pal.spectrumAlbumMean.withAlpha(0.38f));
-            g.drawRoundedRectangle(card, 10.0f, 1.0f);
-        }
-
-        if (!sugContainer_.getBounds().isEmpty())
-        {
-            const auto card = sugContainer_.getBounds().toFloat().expanded(6.0f, 4.0f);
-            g.setColour(pal.waveClip.withAlpha(0.08f).overlaidWith(pal.bgWindow.withAlpha(0.85f)));
-            g.fillRoundedRectangle(card, 10.0f);
-            g.setColour(pal.waveClip.withAlpha(0.35f));
-            g.drawRoundedRectangle(card, 10.0f, 1.0f);
-        }
-    }
-    else
+    if (activeTab_ == DetailsTab::releaseTags)
     {
         const auto card = releaseViewport_.getBounds().toFloat();
         g.setColour(pal.bgWindow.withAlpha(0.75f));
@@ -666,35 +687,50 @@ void TrackDetailsPanel::resized()
     tabRelease_.setBounds(tabsRow.reduced(2, 0));
     r.removeFromTop(8);
 
-    // Analysis tab layout
+    // Analysis tab layout (scrollable viewport with spacious Mix Suggestions & Tips)
     {
-        auto ar = r;
-        const int trimH = shell::AppController::instance().lastTrimError().empty() ? 58 : 74;
-        trimWave_.setBounds(ar.removeFromTop(trimH));
-        ar.removeFromTop(10);
+        analysisViewport_.setBounds(r);
+        const int aw = std::max(220, r.getWidth() - 14);
+        int ay = 4;
 
-        lblStats_.setBounds(ar.removeFromTop(96).reduced(6, 4));
-        ar.removeFromTop(12);
+        const int trimH = shell::AppController::instance().lastTrimError().empty() ? 66 : 82;
+        trimWave_.setBounds(2, ay, aw - 4, trimH);
+        ay += trimH + 12;
 
-        auto sh = ar.removeFromTop(24);
-        btnToggleDismissed_.setBounds(sh.removeFromRight(112));
+        lblStats_.setBounds(8, ay, aw - 16, 118);
+        ay += 118 + 14;
+
+        auto sh = juce::Rectangle<int>(2, ay, aw - 4, 26);
+        btnToggleDismissed_.setBounds(sh.removeFromRight(116));
         lblSugHeader_.setBounds(sh);
-        ar.removeFromTop(4);
+        ay += 30;
 
-        const int sugH = std::min(126, std::max(56, ar.getHeight() / 2));
-        auto sugRect = ar.removeFromTop(sugH).reduced(4, 2);
+        // Generous per-tip height (54px per suggestion) so helpful mix tips never truncate
+        const int rowH = 54;
+        const int sugCount = std::max(1, static_cast<int>(sugLabels_.size()));
+        const int sugH = std::max(96, sugCount * rowH + 12);
+        auto sugRect = juce::Rectangle<int>(8, ay, aw - 16, sugH);
         sugContainer_.setBounds(sugRect);
-        auto sr = sugRect.withZeroOrigin();
+        auto sr = sugRect.withZeroOrigin().reduced(2, 6);
         for (std::size_t i = 0; i < sugLabels_.size(); ++i)
         {
-            auto row = sr.removeFromTop(30);
+            auto row = sr.removeFromTop(rowH);
             if (i < sugButtons_.size())
-                sugButtons_[i]->setBounds(row.removeFromRight(68).reduced(2, 3));
+                sugButtons_[i]->setBounds(row.removeFromRight(68).withSizeKeepingCentre(64, 26));
+            row.removeFromRight(6);
             sugLabels_[i]->setBounds(row);
         }
+        ay += sugH + 16;
 
-        ar.removeFromTop(10);
-        spotsPanel_.setBounds(ar);
+        const int spotsH = std::max(220, r.getHeight() - ay);
+        spotsPanel_.setBounds(2, ay, aw - 4, spotsH);
+        ay += spotsH + 10;
+
+        if (analysisContainer_ != nullptr)
+        {
+            analysisContainer_->setSize(aw, std::max(ay, r.getHeight()));
+            analysisContainer_->repaint();
+        }
     }
 
     // Release & Tags tab layout

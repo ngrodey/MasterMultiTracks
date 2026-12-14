@@ -260,7 +260,8 @@ CompareRailPanel::CompareRailPanel()
     addChildComponent(runBBox_);
 
     viewport_.setViewedComponent(&listContainer_, false);
-    viewport_.setScrollBarsShown(true, false);
+    viewport_.setScrollBarsShown(true, false, true, false);
+    viewport_.setSingleStepSizes(16, 28);
     addAndMakeVisible(viewport_);
 
     shell::AppController::instance().addListener(this);

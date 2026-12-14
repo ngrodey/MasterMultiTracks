@@ -58,7 +58,10 @@ private:
     juce::TextButton tabAnalysis_{ "Analysis" };
     juce::TextButton tabRelease_{ "Release & Tags" };
 
-    // Analysis view widgets
+    // Analysis view widgets (scrollable viewport for spacious Mix Suggestions & Spots)
+    class AnalysisContainer;
+    juce::Viewport analysisViewport_;
+    std::unique_ptr<AnalysisContainer> analysisContainer_;
     trim::TrimWaveformComponent trimWave_;
     juce::Label lblStats_;
     juce::Label lblSugHeader_;
