@@ -16,7 +16,7 @@ fi
 cmake -S "${ROOT_DIR}" -B "${BUILD_DIR}" -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DJUCE_MODULES_ONLY=ON \
-  "${JUCE_ARGS[@]}"
+  ${JUCE_ARGS[@]+"${JUCE_ARGS[@]}"}
 
 cmake --build "${BUILD_DIR}" -j"$(nproc)"
 if [ ! -f "${ROOT_DIR}/tests/engine/fixtures-ext/fix_flac_ref.flac" ]; then

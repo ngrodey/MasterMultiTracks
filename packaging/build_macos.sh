@@ -16,9 +16,9 @@ fi
 cmake -S "${ROOT_DIR}" -B "${BUILD_DIR}" -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
-  -DCMAKE_OSX_DEPLOYMENT_TARGET="12.0" \
+  -DCMAKE_OSX_DEPLOYMENT_TARGET="13.3" \
   -DJUCE_MODULES_ONLY=ON \
-  "${JUCE_ARGS[@]}"
+  ${JUCE_ARGS[@]+"${JUCE_ARGS[@]}"}
 
 cmake --build "${BUILD_DIR}" -j"$(sysctl -n hw.ncpu)"
 if [ ! -f "${ROOT_DIR}/tests/engine/fixtures-ext/fix_flac_ref.flac" ]; then
