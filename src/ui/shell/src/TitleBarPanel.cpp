@@ -31,14 +31,23 @@ TitleBarPanel::TitleBarPanel()
         }
     });
     setupBtn(btnAnalyzeFolder_, "am-btn-analyze-folder", [this] { openFolderPicker(); });
-    setupBtn(btnAnalyzeFiles_,  "am-btn-analyze-files",  [this] { openFilesPicker(); });
-    setupBtn(btnNewAlbum_,      "wf-btn-new-album",      [] { AppController::instance().createNewAlbum({}); });
     setupBtn(btnAddTracks_,     "wf-btn-add-tracks",     [this] { openAddTracksPicker(); });
     setupBtn(btnRefresh_,       "am-btn-refresh",        [] { AppController::instance().refreshCurrentAlbum(); });
-    setupBtn(btnExportHtml_,    "wf-btn-export-html",    [this] { openExportHtmlDialog(); });
-    setupBtn(btnExportZip_,     "wf-btn-export-zip",     [this] { openExportZipDialog(); });
-    setupBtn(btnCopyReport_,    "wf-btn-copy-report",    [] { AppController::instance().copySpotReportText(); });
+    setupBtn(btnExportMenu_,    "wf-btn-export-menu",    [this] { showExportMenu(); });
     setupBtn(btnCloudStatus_,   "wf-btn-cloud-status",   [] { AppController::instance().syncCurrentAlbumToCloud(); });
+
+    // Keep secondary action buttons mounted (hidden from top chrome, reachable via Export/Actions menu & E2E tests)
+    auto setupHiddenBtn = [this](juce::TextButton& b, const char* cid, std::function<void()> cb)
+    {
+        b.setComponentID(cid);
+        b.onClick = std::move(cb);
+        addChildComponent(b);
+    };
+    setupHiddenBtn(btnAnalyzeFiles_, "am-btn-analyze-files", [this] { openFilesPicker(); });
+    setupHiddenBtn(btnNewAlbum_,     "wf-btn-new-album",     [] { AppController::instance().createNewAlbum({}); });
+    setupHiddenBtn(btnExportHtml_,   "wf-btn-export-html",   [this] { openExportHtmlDialog(); });
+    setupHiddenBtn(btnExportZip_,    "wf-btn-export-zip",    [this] { openExportZipDialog(); });
+    setupHiddenBtn(btnCopyReport_,   "wf-btn-copy-report",   [] { AppController::instance().copySpotReportText(); });
 
     setupBtn(btnTargetDisplay_, "cc-target-display", [this]
     {
@@ -102,7 +111,7 @@ TitleBarPanel::TitleBarPanel()
     // M3 shape roles: Filter Chips use 8dp rounded shape; Outlined secondary controls get hairline borders
     for (auto* chip : { &btnToggleSidebar_, &btnTargetDisplay_, &btnAbExclude_, &chipLoud_, &chipQuiet_, &chipClip_, &btnCloudStatus_ })
         chip->getProperties().set("mmShape", "chip");
-    for (auto* outBtn : { &btnExportHtml_, &btnExportZip_, &btnCopyReport_, &btnViews_, &btnTheme_, &btnZoomOut_, &btnZoomReset_, &btnZoomIn_ })
+    for (auto* outBtn : { &btnAddTracks_, &btnRefresh_, &btnExportMenu_, &btnExportHtml_, &btnExportZip_, &btnCopyReport_, &btnViews_, &btnTheme_, &btnZoomOut_, &btnZoomReset_, &btnZoomIn_ })
         outBtn->getProperties().set("mmOutlined", true);
 
     setupBtn(btnViews_, "vz-btn-views", [this] { showViewsPopup(); });
@@ -186,12 +195,12 @@ void TitleBarPanel::syncFromState()
 
     styleButton(btnAnalyzeFolder_, pal.accent, pal.onAccent);
 
-    for (auto* b : { &btnAnalyzeFiles_, &btnNewAlbum_, &btnAddTracks_, &btnRefresh_, &btnTargetReset_ })
+    for (auto* b : { &btnAnalyzeFiles_, &btnNewAlbum_, &btnTargetReset_ })
         styleButton(*b, pal.secondaryContainer, pal.onSecondaryContainer);
 
-    for (auto* b : { &btnExportHtml_, &btnExportZip_, &btnCopyReport_, &btnViews_, &btnTheme_,
-                     &btnZoomOut_, &btnZoomReset_, &btnZoomIn_ })
-        styleButton(*b, pal.bgSurface, pal.textPrimary);
+    for (auto* b : { &btnAddTracks_, &btnRefresh_, &btnExportMenu_, &btnExportHtml_, &btnExportZip_, &btnCopyReport_,
+                     &btnViews_, &btnTheme_, &btnZoomOut_, &btnZoomReset_, &btnZoomIn_ })
+        styleButton(*b, pal.secondaryContainer, pal.textPrimary);
 
     const auto eff = ctrl.effectiveAlbumStorage();
     const auto albLoc = ctrl.currentAlbumCloudLocation();
@@ -305,70 +314,212 @@ void TitleBarPanel::syncFromState()
 
 void TitleBarPanel::paint(juce::Graphics& g)
 {
-    const auto& pal = AppController::instance().paletteTokens();
-    const auto b = getLocalBounds().toFloat();
+    const auto& ctrl = AppController::instance();
+    const auto& pal = ctrl.paletteTokens();
+    const auto& snap = ctrl.snapshot();
+    const auto& s = snap.stats;
 
-    // Seamless ambient window gradient + M3 surfaceContainerLow veil
-    palette::paintStudioBackdrop(g, *this, pal, 0.24f);
+    palette::paintStudioBackdrop(g, *this, pal, 0.0f);
 
-    g.setColour(pal.borderSubtle);
-    g.drawLine(0.0f, b.getBottom() - 1.0f, b.getWidth(), b.getBottom() - 1.0f, 1.0f);
+    // 1. Floating Command Header bar (top 54px)
+    if (!headerBarBounds_.isEmpty())
+    {
+        const auto hb = headerBarBounds_.toFloat();
+        g.setColour(pal.bgPanel);
+        g.fillRect(hb);
+        g.setColour(pal.borderSubtle);
+        g.drawLine(0.0f, hb.getBottom() - 1.0f, hb.getWidth(), hb.getBottom() - 1.0f, 1.0f);
+
+        // Brand / Album Cover gradient square emblem (Concept B v2)
+        const auto emblem = juce::Rectangle<float>(16.0f, hb.getCentreY() - 16.0f, 32.0f, 32.0f);
+        juce::ColourGradient eg(juce::Colour(0xff6366f1), emblem.getX(), emblem.getY(),
+                                pal.accent, emblem.getRight(), emblem.getBottom(), false);
+        g.setGradientFill(eg);
+        g.fillRoundedRectangle(emblem, 8.0f);
+
+        // Mini waveform bars inside emblem
+        g.setColour(juce::Colours::white.withAlpha(0.92f));
+        const float barHeights[4] = { 8.0f, 15.0f, 11.0f, 17.0f };
+        for (int i = 0; i < 4; ++i)
+            g.fillRoundedRectangle(emblem.getX() + 7.0f + i * 5.0f, emblem.getBottom() - 7.0f - barHeights[i], 2.5f, barHeights[i], 1.0f);
+
+        // Album Title + subtitle
+        const juce::String albumTitle = snap.name.empty() ? "MasterMultiTracks"
+                                                          : juce::String::fromUTF8(snap.name.c_str());
+        double totalSec = 0.0;
+        for (const auto& tr : snap.tracks)
+            totalSec += std::max(0.0, tr.full.durationSeconds);
+        const int totMin = static_cast<int>(totalSec) / 60;
+        const int totRem = static_cast<int>(totalSec) % 60;
+        char metaBuf[96];
+        if (snap.tracks.empty())
+            std::snprintf(metaBuf, sizeof(metaBuf), "Drop folder or click Analyze Folder");
+        else
+            std::snprintf(metaBuf, sizeof(metaBuf), "%zu Tracks  |  %d:%02d  |  Offline Studio",
+                          snap.tracks.size(), totMin, totRem);
+
+        const auto titleRect = juce::Rectangle<int>(58, 7, 236, 20);
+        const auto subRect   = juce::Rectangle<int>(58, 27, 236, 16);
+        g.setColour(pal.textPrimary);
+        g.setFont(palette::studioFont(14.0f, true));
+        g.drawText(albumTitle, titleRect, juce::Justification::centredLeft, true);
+        g.setColour(pal.textMuted);
+        g.setFont(palette::studioMonoFont(10.0f, false));
+        g.drawText(metaBuf, subRect, juce::Justification::centredLeft, true);
+    }
+
+    // 2. Floating Album Health Hero Card (Concept B v2)
+    if (!heroCardBounds_.isEmpty())
+    {
+        const auto hc = heroCardBounds_.toFloat();
+        g.setColour(pal.bgSurface);
+        g.fillRoundedRectangle(hc, 12.0f);
+        g.setColour(pal.border);
+        g.drawRoundedRectangle(hc, 12.0f, 1.0f);
+
+        // Telemetry column 1 eyebrow: ALBUM TARGET
+        auto col1 = juce::Rectangle<int>(heroCardBounds_.getX() + 18, heroCardBounds_.getY() + 8, 170, 14);
+        g.setColour(pal.textMuted);
+        g.setFont(palette::studioMonoFont(9.0f, true));
+        g.drawText(s.hasCustomTarget ? "CUSTOM TARGET (CLICK TO EDIT)" : "ALBUM TARGET (CLICK TO EDIT)",
+                   col1, juce::Justification::centredLeft);
+
+        // Telemetry column 2: LOUDNESS SPREAD
+        const int col2X = heroCardBounds_.getX() + 216;
+        g.setColour(pal.textMuted);
+        g.setFont(palette::studioMonoFont(9.0f, true));
+        g.drawText("LOUDNESS SPREAD", col2X, heroCardBounds_.getY() + 8, 130, 14, juce::Justification::centredLeft);
+
+        char spBuf[32];
+        if (s.includedTracks > 0)
+            std::snprintf(spBuf, sizeof(spBuf), "+/- %.1f LU", s.spreadLu * 0.5);
+        else
+            std::snprintf(spBuf, sizeof(spBuf), "-- LU");
+        g.setColour(pal.textPrimary);
+        g.setFont(palette::studioMonoFont(16.5f, true));
+        g.drawText(spBuf, col2X, heroCardBounds_.getY() + 22, 130, 22, juce::Justification::centredLeft);
+
+        char incBuf[48];
+        std::snprintf(incBuf, sizeof(incBuf), "%d included  |  %d excl.", s.includedTracks, s.excludedTracks);
+        g.setColour(pal.textMuted);
+        g.setFont(palette::studioFont(10.0f, false));
+        g.drawText(incBuf, col2X, heroCardBounds_.getY() + 44, 148, 14, juce::Justification::centredLeft);
+
+        // Telemetry column 3: CONSISTENCY SCORE
+        const int col3X = heroCardBounds_.getX() + 372;
+        int cleanTracks = 0;
+        int flaggedTracks = 0;
+        for (const auto& tr : snap.tracks)
+        {
+            if (tr.excluded || tr.missing) continue;
+            const auto* al = ctrl.alertsForTrack(tr.trackId);
+            const bool hasAlert = (al != nullptr) && al->hasAnyActiveChip();
+            if (hasAlert) ++flaggedTracks;
+            else ++cleanTracks;
+        }
+        const int totalActive = cleanTracks + flaggedTracks;
+        const int score = totalActive > 0 ? static_cast<int>(std::llround(100.0 * static_cast<double>(cleanTracks) / static_cast<double>(totalActive))) : 100;
+
+        g.setColour(pal.textMuted);
+        g.setFont(palette::studioMonoFont(9.0f, true));
+        g.drawText("CONSISTENCY SCORE", col3X, heroCardBounds_.getY() + 8, 140, 14, juce::Justification::centredLeft);
+
+        g.setColour(pal.spectrumAlbumMean);
+        g.setFont(palette::studioMonoFont(16.5f, true));
+        g.drawText(totalActive > 0 ? (juce::String(score) + " / 100") : "-- / 100",
+                   col3X, heroCardBounds_.getY() + 22, 140, 22, juce::Justification::centredLeft);
+
+        g.setColour(pal.textMuted);
+        g.setFont(palette::studioFont(10.0f, false));
+        const juce::String scoreSub = (totalActive == 0) ? "No tracks loaded"
+                                    : (flaggedTracks == 0 ? "All tracks on target"
+                                                          : (juce::String(flaggedTracks) + (flaggedTracks == 1 ? " track needs attention" : " tracks need attention")));
+        g.drawText(scoreSub, col3X, heroCardBounds_.getY() + 44, 160, 14, juce::Justification::centredLeft);
+    }
 }
 
 void TitleBarPanel::resized()
 {
-    auto r = getLocalBounds().reduced(12, 8);
-    auto top = r.removeFromTop(30);
+    auto full = getLocalBounds();
 
-    btnToggleSidebar_.setBounds(top.removeFromLeft(78));  top.removeFromLeft(6);
-    btnAnalyzeFolder_.setBounds(top.removeFromLeft(108)); top.removeFromLeft(5);
-    btnAnalyzeFiles_.setBounds(top.removeFromLeft(46));   top.removeFromLeft(5);
-    btnNewAlbum_.setBounds(top.removeFromLeft(80));       top.removeFromLeft(5);
-    btnAddTracks_.setBounds(top.removeFromLeft(68));      top.removeFromLeft(5);
-    btnRefresh_.setBounds(top.removeFromLeft(62));        top.removeFromLeft(8);
-    btnExportHtml_.setBounds(top.removeFromLeft(82));     top.removeFromLeft(5);
-    btnExportZip_.setBounds(top.removeFromLeft(78));      top.removeFromLeft(5);
-    btnCopyReport_.setBounds(top.removeFromLeft(84));
+    // Top 54px Floating Command Header
+    headerBarBounds_ = full.removeFromTop(54);
+    auto top = headerBarBounds_.reduced(16, 11);
 
-    // Right side: M3 Zoom cluster + Theme + Palette + Views
-    btnZoomIn_.setBounds(top.removeFromRight(26));        top.removeFromRight(3);
-    btnZoomReset_.setBounds(top.removeFromRight(46));     top.removeFromRight(3);
-    btnZoomOut_.setBounds(top.removeFromRight(26));       top.removeFromRight(8);
-    btnTheme_.setBounds(top.removeFromRight(52));         top.removeFromRight(5);
-    paletteBox_.setBounds(top.removeFromRight(126));      top.removeFromRight(5);
-    btnViews_.setBounds(top.removeFromRight(56));
+    // Leave space for painted Album Emblem + Title on left (286px)
+    top.removeFromLeft(286);
+    btnToggleSidebar_.setBounds(top.removeFromLeft(80));  top.removeFromLeft(8);
+    btnViews_.setBounds(top.removeFromLeft(58));          top.removeFromLeft(6);
+    paletteBox_.setBounds(top.removeFromLeft(116));       top.removeFromLeft(6);
+    btnTheme_.setBounds(top.removeFromLeft(50));          top.removeFromLeft(8);
+    btnZoomOut_.setBounds(top.removeFromLeft(24));        top.removeFromLeft(2);
+    btnZoomReset_.setBounds(top.removeFromLeft(44));      top.removeFromLeft(2);
+    btnZoomIn_.setBounds(top.removeFromLeft(24));
 
-    r.removeFromTop(8);
-    auto bot = r.removeFromTop(26);
+    // Right side primary CTA cluster (Concept B v2)
+    btnAnalyzeFolder_.setBounds(top.removeFromRight(116)); top.removeFromRight(6);
+    btnExportMenu_.setBounds(top.removeFromRight(84));     top.removeFromRight(6);
+    btnRefresh_.setBounds(top.removeFromRight(66));        top.removeFromRight(6);
+    btnAddTracks_.setBounds(top.removeFromRight(76));
+
+    // Bottom zone: Floating Album Health Hero Card
+    heroCardBounds_ = full.reduced(16, 7);
+    auto heroInner = heroCardBounds_.reduced(16, 8);
+
+    // Target LUFS button sits inside Column 1 under the "ALBUM TARGET" eyebrow
+    auto col1Target = juce::Rectangle<int>(heroCardBounds_.getX() + 18, heroCardBounds_.getY() + 24, 134, 28);
     if (editingTarget_)
     {
         btnTargetDisplay_.setBounds({});
-        targetEditor_.setBounds(bot.removeFromLeft(138));
+        targetEditor_.setBounds(col1Target);
     }
     else
     {
-        btnTargetDisplay_.setBounds(bot.removeFromLeft(138));
+        btnTargetDisplay_.setBounds(col1Target);
     }
-    bot.removeFromLeft(6);
     if (btnTargetReset_.isVisible())
-    {
-        btnTargetReset_.setBounds(bot.removeFromLeft(54));
-        bot.removeFromLeft(8);
-    }
-    lblSpread_.setBounds(bot.removeFromLeft(180));
-    bot.removeFromLeft(8);
+        btnTargetReset_.setBounds(col1Target.getRight() + 4, col1Target.getY() + 2, 46, 24);
+
+    // Keep lblSpread_ out of the visual way (spread is painted cleanly in Hero Col 2)
+    lblSpread_.setBounds({});
+
+    // Right side of Hero Card: Alert Filter Pills + Excl A/B + Cloud + Mixed
+    auto rightTop = heroInner.removeFromTop(28);
+    btnCloudStatus_.setBounds(rightTop.removeFromRight(136)); rightTop.removeFromRight(6);
+    chipClip_.setBounds(rightTop.removeFromRight(66));        rightTop.removeFromRight(5);
+    chipQuiet_.setBounds(rightTop.removeFromRight(70));       rightTop.removeFromRight(5);
+    chipLoud_.setBounds(rightTop.removeFromRight(68));        rightTop.removeFromRight(8);
+    btnAbExclude_.setBounds(rightTop.removeFromRight(92));    rightTop.removeFromRight(6);
     if (lblMixedChip_.isVisible())
-    {
-        lblMixedChip_.setBounds(bot.removeFromLeft(102));
-        bot.removeFromLeft(8);
-    }
-    btnAbExclude_.setBounds(bot.removeFromLeft(102));     bot.removeFromLeft(8);
-    chipLoud_.setBounds(bot.removeFromLeft(70));          bot.removeFromLeft(5);
-    chipQuiet_.setBounds(bot.removeFromLeft(72));         bot.removeFromLeft(5);
-    chipClip_.setBounds(bot.removeFromLeft(66));          bot.removeFromLeft(8);
-    btnCloudStatus_.setBounds(bot.removeFromRight(185));
+        lblMixedChip_.setBounds(rightTop.removeFromRight(98));
+
     if (lblTargetError_.isVisible())
-        lblTargetError_.setBounds(bot);
+        lblTargetError_.setBounds(heroInner.removeFromRight(360));
+}
+
+void TitleBarPanel::showExportMenu()
+{
+    juce::PopupMenu m;
+    m.addItem(1, "Export Interactive Spot Report (.html)");
+    m.addItem(2, "Export Release Album (.zip)");
+    m.addItem(3, "Copy Plain-Text Report to Clipboard");
+    m.addSeparator();
+    m.addItem(4, "Analyze Individual Files...");
+    m.addItem(5, "Create New Empty Album");
+
+    m.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&btnExportMenu_),
+                    [this](int r)
+    {
+        switch (r)
+        {
+            case 1: openExportHtmlDialog(); break;
+            case 2: openExportZipDialog(); break;
+            case 3: AppController::instance().copySpotReportText(); break;
+            case 4: openFilesPicker(); break;
+            case 5: AppController::instance().createNewAlbum({}); break;
+            default: break;
+        }
+    });
 }
 
 void TitleBarPanel::showViewsPopup()

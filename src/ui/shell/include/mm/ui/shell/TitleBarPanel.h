@@ -25,6 +25,7 @@ private:
     void onAppStateChanged() override;
     void syncFromState();
     void showViewsPopup();
+    void showExportMenu();
     void openFolderPicker();
     void openFilesPicker();
     void openAddTracksPicker();
@@ -37,10 +38,14 @@ private:
     juce::TextButton btnNewAlbum_{ "New Album" };
     juce::TextButton btnAddTracks_{ "+ Tracks" };
     juce::TextButton btnRefresh_{ "Refresh" };
+    juce::TextButton btnExportMenu_{ "Export v" };
     juce::TextButton btnExportHtml_{ "Export HTML" };
     juce::TextButton btnExportZip_{ "Export ZIP" };
     juce::TextButton btnCopyReport_{ "Copy Report" };
     juce::TextButton btnCloudStatus_{ "Local" };
+
+    juce::Rectangle<int> headerBarBounds_;
+    juce::Rectangle<int> heroCardBounds_;
 
     // Album context + custom target inline editor
     juce::TextButton btnTargetDisplay_{ "Avg: -- LUFS" };

@@ -85,7 +85,7 @@ TracklistPanel::TracklistPanel()
     addAndMakeVisible(headerBar_);
 
     listBox_.setComponentID("vz-tracklist-rows");
-    listBox_.setRowHeight(62);
+    listBox_.setRowHeight(66);
     listBox_.setOpaque(false);
     addAndMakeVisible(listBox_);
 
@@ -305,22 +305,40 @@ void TracklistPanel::paintListBoxItem(int rowNumber, juce::Graphics& g,
     const auto cols = computeColumns(width, height);
     const float alpha = (tv.excluded || tv.missing) ? 0.48f : 1.0f;
 
-    // 1. Track Name + Album Order + Modern Pill Badges
+    // 1. Concept B v2 Circular Play/Index Badge + Track Title & Metadata
     {
-        auto nr = cols.name.reduced(8, 5);
-        auto titleRow = nr.removeFromTop(22);
-        if (isPlayingRow && ctrl.player().isPlaying())
-        {
-            g.setColour(pal.accentHover);
-            g.fillEllipse(static_cast<float>(titleRow.getX()), static_cast<float>(titleRow.getCentreY() - 3), 6.0f, 6.0f);
-            titleRow.removeFromLeft(10);
-        }
-        char orderBuf[12];
-        std::snprintf(orderBuf, sizeof(orderBuf), "%02d ", rowNumber + 1);
-        g.setColour(pal.textMuted.withMultipliedAlpha(alpha));
-        g.setFont(palette::studioMonoFont(11.0f, true));
-        g.drawText(orderBuf, titleRow.removeFromLeft(24), juce::Justification::centredLeft);
+        auto nr = cols.name.reduced(10, 6);
 
+        // 30x30 circular play / track-number badge
+        auto circleBox = nr.removeFromLeft(30).withSizeKeepingCentre(30, 30).toFloat();
+        nr.removeFromLeft(10);
+        const bool activePlay = isPlayingRow && ctrl.player().isPlaying();
+        g.setColour(activePlay ? pal.accent : pal.bgElevated);
+        g.fillEllipse(circleBox);
+        if (!activePlay)
+        {
+            g.setColour(pal.border);
+            g.drawEllipse(circleBox, 1.0f);
+        }
+
+        if (activePlay)
+        {
+            g.setColour(pal.onAccent);
+            const float cx = circleBox.getCentreX();
+            const float cy = circleBox.getCentreY();
+            g.fillRoundedRectangle(cx - 4.0f, cy - 5.0f, 2.8f, 10.0f, 1.0f);
+            g.fillRoundedRectangle(cx + 1.2f, cy - 5.0f, 2.8f, 10.0f, 1.0f);
+        }
+        else
+        {
+            char orderBuf[12];
+            std::snprintf(orderBuf, sizeof(orderBuf), "%02d", rowNumber + 1);
+            g.setColour(rowIsSelected ? pal.accentHover : pal.textMuted.withMultipliedAlpha(alpha));
+            g.setFont(palette::studioMonoFont(10.5f, true));
+            g.drawText(orderBuf, circleBox.toNearestInt(), juce::Justification::centred);
+        }
+
+        auto titleRow = nr.removeFromTop(22);
         g.setColour(pal.textPrimary.withMultipliedAlpha(alpha));
         g.setFont(palette::studioFont(13.5f, true));
         g.drawFittedText(tv.displayName, titleRow, juce::Justification::centredLeft, 1);
@@ -338,7 +356,7 @@ void TracklistPanel::paintListBoxItem(int rowNumber, juce::Graphics& g,
             g.setColour(pillBg);
             g.fillRoundedRectangle(pr, 8.0f);
             g.setColour(pillFg);
-            g.setFont(palette::studioFont(10.0f, true));
+            g.setFont(palette::studioFont(9.5f, true));
             g.drawText(label, pr.toNearestInt(), juce::Justification::centred);
             bx += pw + 4;
         };

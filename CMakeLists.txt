@@ -2,7 +2,7 @@
 # Lane discipline: this file is STO-owned and frozen after M0 except by STO cards.
 # Each lane directory carries its own CMakeLists.txt so lanes never edit this root.
 cmake_minimum_required(VERSION 3.21)
-project(MasterMultiTracks VERSION 1.1.0 LANGUAGES C CXX)
+project(MasterMultiTracks VERSION 1.2.0 LANGUAGES C CXX)
 if(APPLE)
     enable_language(OBJC OBJCXX)
 endif()

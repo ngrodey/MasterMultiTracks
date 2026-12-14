@@ -25,30 +25,30 @@ PaletteTokens baseTheme(ThemeMode mode)
     t.mode = mode;
     if (mode == ThemeMode::dark)
     {
-        // Material Design 3 Dark Tonal Surface Hierarchy (Neutral-Variant seeded)
-        t.bgWindow             = juce::Colour(0xff10131a); // M3 surface
-        t.bgPanel              = juce::Colour(0xff161a23); // M3 surfaceContainerLow
-        t.bgSurface            = juce::Colour(0xff1c212c); // M3 surfaceContainer
-        t.bgElevated           = juce::Colour(0xff252b38); // M3 surfaceContainerHigh
-        t.bgHighest            = juce::Colour(0xff2f3646); // M3 surfaceContainerHighest
-        t.bgRow                = juce::Colour(0xff191e28); // list row (high contrast for Color-blind >= 3:1)
-        t.bgRowAlt             = juce::Colour(0xff151a23);
-        t.bgRowSelected        = juce::Colour(0xff233352); // M3 secondaryContainer tint
-        t.border               = juce::Colour(0xff3d4558); // M3 outline (subtle)
-        t.borderSubtle         = juce::Colour(0xff272e3d); // M3 outlineVariant
-        t.textPrimary          = juce::Colour(0xffe6e9f2); // M3 onSurface
-        t.textMuted            = juce::Colour(0xff9aa5bd); // M3 onSurfaceVariant
-        t.accent               = juce::Colour(0xff9bc2ff); // M3 dark primary (luminous tonal 80)
-        t.accentHover          = juce::Colour(0xffbad4ff);
-        t.onAccent             = juce::Colour(0xff002f66); // M3 onPrimary (dark)
-        t.primaryContainer     = juce::Colour(0xff1e4278); // M3 primaryContainer (tone 30)
-        t.onPrimaryContainer   = juce::Colour(0xffd7e5ff); // M3 onPrimaryContainer (tone 90)
-        t.secondaryContainer   = juce::Colour(0xff2a354b); // M3 secondaryContainer
-        t.onSecondaryContainer = juce::Colour(0xffd8e2f8);
-        t.trimShade            = juce::Colour(0xb007090e);
-        t.markerTimestamp      = juce::Colour(0xfffbbf24);
-        t.markerFrequency      = juce::Colour(0xfff472b6);
-        t.waveRmsOverlay       = juce::Colour(0x36ffffff);
+        // Concept B v2 Spatial Producer Flow — Obsidian-Slate Tonal Surface Hierarchy
+        t.bgWindow             = juce::Colour(0xff0c0f16); // Canvas
+        t.bgPanel              = juce::Colour(0xff10141e); // Header & docked shelves
+        t.bgSurface            = juce::Colour(0xff121723); // Hero & Deep-Dive cards
+        t.bgElevated           = juce::Colour(0xff171e2e); // Sub-cards & pills
+        t.bgHighest            = juce::Colour(0xff1e2638); // Hover / active surfaces
+        t.bgRow                = juce::Colour(0xff111622); // Track card surface (high contrast >= 3:1)
+        t.bgRowAlt             = juce::Colour(0xff111622); // Uniform clean card rows
+        t.bgRowSelected        = juce::Colour(0xff172034); // Selected track card
+        t.border               = juce::Colour(0xff242e44); // Crisp card border
+        t.borderSubtle         = juce::Colour(0xff1e2638); // Hairline divider
+        t.textPrimary          = juce::Colour(0xfff8fafc); // Crisp slate-white ink
+        t.textMuted            = juce::Colour(0xff94a3b8); // Muted slate secondary
+        t.accent               = juce::Colour(0xff14b8a6); // Luminous Teal primary
+        t.accentHover          = juce::Colour(0xff2dd4bf);
+        t.onAccent             = juce::Colour(0xff042f2e); // Deep teal ink on primary CTA
+        t.primaryContainer     = juce::Colour(0xff132c30); // Teal container
+        t.onPrimaryContainer   = juce::Colour(0xff5eead4); // Luminous teal text
+        t.secondaryContainer   = juce::Colour(0xff192030); // Outlined/tonal pill surface
+        t.onSecondaryContainer = juce::Colour(0xffe2e8f0);
+        t.trimShade            = juce::Colour(0xb805070b);
+        t.markerTimestamp      = juce::Colour(0xfff59e0b);
+        t.markerFrequency      = juce::Colour(0xffec4899);
+        t.waveRmsOverlay       = juce::Colour(0x30ffffff);
     }
     else
     {
@@ -274,20 +274,24 @@ PaletteTokens resolvePalette(PaletteId id, ThemeMode mode)
         // =====================================================================
 
         case PaletteId::sunnyBeach:
-            // Coolors #1: #264653 · #2A9D8F · #E9C46A · #F4A261 · #E76F51
+            // Concept B v2 Spatial Producer Flow default (Obsidian Slate + Luminous Teal)
             t.name = "Marmot";
-            tintSurfaces(juce::Colour(0xff264653), 0.24f, 0.06f);
-            t.waveQuiet   = dark ? juce::Colour(0xff2a9d8f) : juce::Colour(0xff1e7b70);
-            t.waveAverage = dark ? juce::Colour(0xffe9c46a) : juce::Colour(0xffb4851d);
-            t.waveHot     = dark ? juce::Colour(0xfff4a261) : juce::Colour(0xffc96d22);
-            t.waveClip    = dark ? juce::Colour(0xffe76f51) : juce::Colour(0xffc04224);
-            t.djLow       = dark ? juce::Colour(0xff2a9d8f) : juce::Colour(0xff1f7a6f);
-            t.djMid       = dark ? juce::Colour(0xfff4a261) : juce::Colour(0xffd47228);
-            t.djHigh      = dark ? juce::Colour(0xffe9c46a) : juce::Colour(0xff264653);
-            setM3Primary(juce::Colour(0xff4fd1c2), juce::Colour(0xff003731),
-                         juce::Colour(0xff18524b), juce::Colour(0xffa9f3e9),
-                         juce::Colour(0xff228276), juce::Colour(0xffffffff),
-                         juce::Colour(0xffc4f2ec), juce::Colour(0xff00201c));
+            tintSurfaces(juce::Colour(0xff0f172a), 0.04f, 0.04f);
+            t.waveQuiet   = dark ? juce::Colour(0xff60a5fa) : juce::Colour(0xff0284c7);
+            t.waveAverage = dark ? juce::Colour(0xff2dd4bf) : juce::Colour(0xff0d9488);
+            t.waveHot     = dark ? juce::Colour(0xfff59e0b) : juce::Colour(0xffd97706);
+            t.waveClip    = dark ? juce::Colour(0xfffb7185) : juce::Colour(0xffdc2626);
+            t.djLow       = dark ? juce::Colour(0xfff43f5e) : juce::Colour(0xffbe123c);
+            t.djMid       = dark ? juce::Colour(0xff38bdf8) : juce::Colour(0xff0284c7);
+            t.djHigh      = dark ? juce::Colour(0xfffef08a) : juce::Colour(0xffca8a04);
+            setM3Primary(juce::Colour(0xff14b8a6), juce::Colour(0xff042f2e),
+                         juce::Colour(0xff132c30), juce::Colour(0xff5eead4),
+                         juce::Colour(0xff0d9488), juce::Colour(0xffffffff),
+                         juce::Colour(0xffccfbf1), juce::Colour(0xff042f2e));
+            t.bgRowSelected = dark ? juce::Colour(0xff172034) : juce::Colour(0xffe6f7f5);
+            t.spectrumTrack     = dark ? juce::Colour(0xff2dd4bf) : juce::Colour(0xff0d9488);
+            t.spectrumAlbumMean = dark ? juce::Colour(0xff818cf8) : juce::Colour(0xff4f46e5);
+            t.spectrumReference = dark ? juce::Colour(0xfff59e0b) : juce::Colour(0xffd97706);
             break;
 
         case PaletteId::neonCyber:
@@ -540,13 +544,13 @@ PaletteTokens resolvePalette(PaletteId id, ThemeMode mode)
     // Gentle, closely-spaced full-window backdrop gradient (zero distortion, keeps UI crisp)
     if (dark)
     {
-        t.bgGradientTop    = t.bgWindow.interpolatedWith(t.primaryContainer, 0.14f).brighter(0.025f);
-        t.bgGradientBottom = t.bgWindow.interpolatedWith(t.bgPanel, 0.35f).darker(0.07f);
+        t.bgGradientTop    = t.bgWindow.interpolatedWith(t.primaryContainer, 0.03f);
+        t.bgGradientBottom = t.bgWindow.darker(0.05f);
     }
     else
     {
-        t.bgGradientTop    = t.bgWindow.interpolatedWith(t.primaryContainer, 0.12f);
-        t.bgGradientBottom = t.bgWindow.interpolatedWith(t.bgPanel, 0.40f).darker(0.02f);
+        t.bgGradientTop    = t.bgWindow.interpolatedWith(t.primaryContainer, 0.08f);
+        t.bgGradientBottom = t.bgWindow.interpolatedWith(t.bgPanel, 0.35f).darker(0.02f);
     }
 
     t.chipLoud  = t.waveHot;
@@ -554,7 +558,7 @@ PaletteTokens resolvePalette(PaletteId id, ThemeMode mode)
     t.chipClip  = t.waveClip;
 
     t.spectrumTrack     = t.waveAverage;
-    t.spectrumAlbumMean = dark ? juce::Colour(0xffe2e8f0) : juce::Colour(0xff1f2937);
+    t.spectrumAlbumMean = dark ? juce::Colour(0xff818cf8) : juce::Colour(0xff4f46e5);
     t.spectrumReference = t.waveHot;
     return t;
 }

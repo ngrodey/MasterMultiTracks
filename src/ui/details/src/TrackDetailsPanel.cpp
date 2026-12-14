@@ -594,40 +594,58 @@ void TrackDetailsPanel::rebuildSuggestionsUi()
 void TrackDetailsPanel::paint(juce::Graphics& g)
 {
     const auto& pal = shell::AppController::instance().paletteTokens();
-    palette::paintStudioBackdrop(g, *this, pal, 0.22f);
+    palette::paintStudioBackdrop(g, *this, pal, 0.0f);
+
+    // Concept B v2 Floating Track Deep-Dive outer card
+    const auto outerCard = getLocalBounds().toFloat().reduced(8.0f, 6.0f);
+    g.setColour(pal.bgSurface);
+    g.fillRoundedRectangle(outerCard, 14.0f);
+    g.setColour(pal.border);
+    g.drawRoundedRectangle(outerCard, 14.0f, 1.0f);
+
+    // Eyebrow: TRACK DEEP-DIVE
+    g.setColour(pal.accentHover);
+    g.setFont(palette::studioMonoFont(9.5f, true));
+    g.drawText("TRACK DEEP-DIVE",
+               static_cast<int>(outerCard.getX()) + 14, static_cast<int>(outerCard.getY()) + 10,
+               200, 14, juce::Justification::centredLeft);
 
     if (activeTab_ == DetailsTab::analysis)
     {
         if (!lblStats_.getBounds().isEmpty())
         {
             const auto card = lblStats_.getBounds().toFloat().expanded(6.0f, 4.0f);
-            g.setColour(pal.bgSurface);
-            g.fillRoundedRectangle(card, 12.0f);
+            g.setColour(pal.bgElevated);
+            g.fillRoundedRectangle(card, 10.0f);
+            g.setColour(pal.spectrumAlbumMean.withAlpha(0.38f));
+            g.drawRoundedRectangle(card, 10.0f, 1.0f);
         }
 
         if (!sugContainer_.getBounds().isEmpty())
         {
             const auto card = sugContainer_.getBounds().toFloat().expanded(6.0f, 4.0f);
-            g.setColour(pal.bgSurface);
-            g.fillRoundedRectangle(card, 12.0f);
+            g.setColour(pal.waveClip.withAlpha(0.08f).overlaidWith(pal.bgWindow.withAlpha(0.85f)));
+            g.fillRoundedRectangle(card, 10.0f);
+            g.setColour(pal.waveClip.withAlpha(0.35f));
+            g.drawRoundedRectangle(card, 10.0f, 1.0f);
         }
     }
     else
     {
         const auto card = releaseViewport_.getBounds().toFloat();
-        g.setColour(pal.bgSurface);
-        g.fillRoundedRectangle(card, 12.0f);
+        g.setColour(pal.bgWindow.withAlpha(0.75f));
+        g.fillRoundedRectangle(card, 10.0f);
+        g.setColour(pal.borderSubtle);
+        g.drawRoundedRectangle(card, 10.0f, 1.0f);
     }
-
-    g.setColour(pal.borderSubtle);
-    g.drawLine(0.0f, 0.0f, 0.0f, static_cast<float>(getHeight()), 1.0f);
 }
 
 void TrackDetailsPanel::resized()
 {
-    auto r = getLocalBounds().reduced(12, 10);
+    auto r = getLocalBounds().reduced(20, 14);
+    r.removeFromTop(14); // Room for "TRACK DEEP-DIVE" eyebrow
 
-    auto top = r.removeFromTop(28);
+    auto top = r.removeFromTop(26);
     btnExclude_.setBounds(top.removeFromRight(82));
     if (btnPairToggle_.isVisible())
     {

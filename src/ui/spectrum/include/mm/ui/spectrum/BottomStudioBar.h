@@ -83,6 +83,22 @@ private:
     bool isPlaying_ = false;
 };
 
+// Collapsible bottom-deck tab button with tri-band / EQ indicator dots (Concept B v2).
+class DeckTabToggleButton : public juce::TextButton
+{
+public:
+    enum class Style { triBandWave, visualEq };
+    DeckTabToggleButton(Style s, const juce::String& label);
+
+    void setExpandedState(bool expanded) noexcept { expanded_ = expanded; repaint(); }
+    void paintButton(juce::Graphics& g, bool shouldDrawButtonAsHighlighted,
+                     bool shouldDrawButtonAsDown) override;
+
+private:
+    Style style_;
+    bool expanded_ = true;
+};
+
 class BottomStudioBar : public juce::Component,
                         private shell::AppController::Listener,
                         private juce::Timer
@@ -118,8 +134,8 @@ private:
     TransportIconButton btnNext_{ TransportIconButton::Kind::next, ">|" };
     juce::Label lblTrackTitle_;
     juce::Label lblTimecode_;
-    juce::TextButton btnToggleWaveform_{ "3-Band Wave v" };
-    juce::TextButton btnToggleEq_{ "Visual EQ v" };
+    DeckTabToggleButton btnToggleWaveform_{ DeckTabToggleButton::Style::triBandWave, "3-Band Wave v" };
+    DeckTabToggleButton btnToggleEq_{ DeckTabToggleButton::Style::visualEq, "Visual EQ v" };
     TrackPlaybarWaveform playbarWaveform_;
     juce::Label lblVolIcon_;
     juce::Slider volumeSlider_;

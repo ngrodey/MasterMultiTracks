@@ -302,7 +302,7 @@ namespace mm::app
         const int h = std::max(240, static_cast<int>(static_cast<float>(rawB.getHeight()) / uiScale_));
         juce::Rectangle<int> area(0, 0, w, h);
 
-        const int topH = std::min(80, h / 6);
+        const int topH = std::min(132, std::max(96, h / 6));
         const int maxBotH = std::max(44, h - topH - 140);
         const int botH = std::clamp(bottomPaneH_, 44, maxBotH);
 

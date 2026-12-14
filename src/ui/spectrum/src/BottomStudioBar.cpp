@@ -955,6 +955,62 @@ void TransportIconButton::paintButton(juce::Graphics& g,
 }
 
 // ============================================================================
+// DeckTabToggleButton — Concept B v2 collapsible tab pill with colored dots
+// ============================================================================
+DeckTabToggleButton::DeckTabToggleButton(Style s, const juce::String& label)
+    : juce::TextButton(label), style_(s)
+{
+}
+
+void DeckTabToggleButton::paintButton(juce::Graphics& g, bool shouldDrawButtonAsHighlighted,
+                                      bool shouldDrawButtonAsDown)
+{
+    const auto& pal = shell::AppController::instance().paletteTokens();
+    const auto b = getLocalBounds().toFloat().reduced(0.5f);
+
+    const juce::Colour bg = expanded_ ? pal.bgElevated : pal.bgWindow;
+    const juce::Colour borderCol = expanded_
+        ? (style_ == Style::triBandWave ? pal.djMid.withAlpha(0.65f) : pal.accentHover.withAlpha(0.65f))
+        : pal.border;
+    const juce::Colour fg = expanded_ ? pal.textPrimary : pal.textMuted;
+
+    g.setColour(bg);
+    g.fillRoundedRectangle(b, 8.0f);
+    if (shouldDrawButtonAsHighlighted || shouldDrawButtonAsDown)
+    {
+        g.setColour(fg.withAlpha(shouldDrawButtonAsDown ? 0.12f : 0.06f));
+        g.fillRoundedRectangle(b, 8.0f);
+    }
+    g.setColour(borderCol);
+    g.drawRoundedRectangle(b, 8.0f, 1.0f);
+
+    float x = b.getX() + 9.0f;
+    const float cy = b.getCentreY();
+    if (style_ == Style::triBandWave)
+    {
+        const juce::Colour dots[3] = { pal.djLow, pal.djMid, pal.djHigh };
+        for (int i = 0; i < 3; ++i)
+        {
+            g.setColour(dots[i].withAlpha(expanded_ ? 1.0f : 0.45f));
+            g.fillEllipse(x, cy - 2.5f, 5.0f, 5.0f);
+            x += 6.5f;
+        }
+        x += 3.0f;
+    }
+    else
+    {
+        g.setColour((expanded_ ? pal.accentHover : pal.textMuted).withAlpha(expanded_ ? 1.0f : 0.55f));
+        g.fillEllipse(x, cy - 3.0f, 6.0f, 6.0f);
+        x += 10.0f;
+    }
+
+    g.setColour(fg);
+    g.setFont(palette::studioFont(11.0f, true));
+    auto textRect = juce::Rectangle<float>(x, b.getY(), b.getRight() - x - 6.0f, b.getHeight());
+    g.drawText(getButtonText(), textRect.toNearestInt(), juce::Justification::centredLeft, true);
+}
+
+// ============================================================================
 // BottomStudioBar::PlaybarSplitter — resize spectrum vs waveform playbar
 // ============================================================================
 class BottomStudioBar::PlaybarSplitter : public juce::Component
@@ -1095,23 +1151,11 @@ BottomStudioBar::~BottomStudioBar()
 
 void BottomStudioBar::updateTabButtonStyles()
 {
-    const auto& pal = shell::AppController::instance().paletteTokens();
-
+    btnToggleWaveform_.setExpandedState(waveformExpanded_);
     btnToggleWaveform_.setButtonText(waveformExpanded_ ? "3-Band Wave v" : "3-Band Wave >");
-    btnToggleWaveform_.setColour(juce::TextButton::buttonColourId,
-                                 waveformExpanded_ ? pal.primaryContainer : pal.bgSurface);
-    btnToggleWaveform_.setColour(juce::TextButton::textColourOffId,
-                                 waveformExpanded_ ? pal.onPrimaryContainer : pal.textMuted);
-    btnToggleWaveform_.setColour(juce::TextButton::textColourOnId,
-                                 waveformExpanded_ ? pal.onPrimaryContainer : pal.textMuted);
 
+    btnToggleEq_.setExpandedState(eqExpanded_);
     btnToggleEq_.setButtonText(eqExpanded_ ? "Visual EQ v" : "Visual EQ >");
-    btnToggleEq_.setColour(juce::TextButton::buttonColourId,
-                           eqExpanded_ ? pal.primaryContainer : pal.bgSurface);
-    btnToggleEq_.setColour(juce::TextButton::textColourOffId,
-                           eqExpanded_ ? pal.onPrimaryContainer : pal.textMuted);
-    btnToggleEq_.setColour(juce::TextButton::textColourOnId,
-                           eqExpanded_ ? pal.onPrimaryContainer : pal.textMuted);
 }
 
 void BottomStudioBar::syncShellBottomHeight()
@@ -1257,9 +1301,9 @@ void BottomStudioBar::resized()
         volumeSlider_.setBounds(pr.removeFromRight(84).withSizeKeepingCentre(84, 22));
         lblVolIcon_.setBounds(pr.removeFromRight(28).withSizeKeepingCentre(28, 22));
         pr.removeFromRight(10);
-        btnToggleEq_.setBounds(pr.removeFromRight(96).withSizeKeepingCentre(96, 26));
+        btnToggleEq_.setBounds(pr.removeFromRight(106).withSizeKeepingCentre(106, 26));
         pr.removeFromRight(6);
-        btnToggleWaveform_.setBounds(pr.removeFromRight(114).withSizeKeepingCentre(114, 26));
+        btnToggleWaveform_.setBounds(pr.removeFromRight(132).withSizeKeepingCentre(132, 26));
         pr.removeFromRight(10);
 
         // Center-left: Track title, timecode, + Spot (S)
