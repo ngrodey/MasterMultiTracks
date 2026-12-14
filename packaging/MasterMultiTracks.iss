@@ -9,12 +9,12 @@
 [Setup]
 AppId={{B9D7B2B1-7D4C-4B2E-9F53-8E7A2D6E1041}
 AppName=MasterMultiTracks
-AppVersion=1.2.2
+AppVersion=1.2.3
 AppPublisher=FreqThings
 DefaultDirName={autopf}\MasterMultiTracks
 DefaultGroupName=MasterMultiTracks
 OutputDir=..\dist
-OutputBaseFilename=MasterMultiTracks-1.2.2-win64-setup
+OutputBaseFilename=MasterMultiTracks-1.2.3-win64-setup
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 Compression=lzma2/max

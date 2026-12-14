@@ -371,7 +371,7 @@ void TitleBarPanel::paint(juce::Graphics& g)
     }
 
     // 2. Floating Album Health Hero Card (Concept B v2)
-    if (!heroCardBounds_.isEmpty())
+    if (!heroCardBounds_.isEmpty() && heroCardBounds_.getHeight() >= 44)
     {
         const auto hc = heroCardBounds_.toFloat();
         g.setColour(pal.bgSurface);
@@ -379,8 +379,18 @@ void TitleBarPanel::paint(juce::Graphics& g)
         g.setColour(pal.border);
         g.drawRoundedRectangle(hc, 12.0f, 1.0f);
 
+        juce::Graphics::ScopedSaveState clipHero(g);
+        g.reduceClipRegion(heroCardBounds_.reduced(2, 2));
+
+        const int hy = heroCardBounds_.getY();
+        const int hh = heroCardBounds_.getHeight();
+        const bool showSub = (hh >= 62);
+        const int eyeY = hy + (showSub ? 7 : 5);
+        const int valY = hy + (showSub ? 22 : 19);
+        const int subY = hy + 46;
+
         // Telemetry column 1 eyebrow: ALBUM TARGET
-        auto col1 = juce::Rectangle<int>(heroCardBounds_.getX() + 18, heroCardBounds_.getY() + 8, 170, 14);
+        auto col1 = juce::Rectangle<int>(heroCardBounds_.getX() + 18, eyeY, 178, 13);
         g.setColour(pal.textMuted);
         g.setFont(palette::studioMonoFont(9.0f, true));
         g.drawText(s.hasCustomTarget ? "CUSTOM TARGET (CLICK TO EDIT)" : "ALBUM TARGET (CLICK TO EDIT)",
@@ -390,7 +400,7 @@ void TitleBarPanel::paint(juce::Graphics& g)
         const int col2X = heroCardBounds_.getX() + 216;
         g.setColour(pal.textMuted);
         g.setFont(palette::studioMonoFont(9.0f, true));
-        g.drawText("LOUDNESS SPREAD", col2X, heroCardBounds_.getY() + 8, 130, 14, juce::Justification::centredLeft);
+        g.drawText("LOUDNESS SPREAD", col2X, eyeY, 130, 13, juce::Justification::centredLeft);
 
         char spBuf[32];
         if (s.includedTracks > 0)
@@ -398,14 +408,17 @@ void TitleBarPanel::paint(juce::Graphics& g)
         else
             std::snprintf(spBuf, sizeof(spBuf), "-- LU");
         g.setColour(pal.textPrimary);
-        g.setFont(palette::studioMonoFont(16.5f, true));
-        g.drawText(spBuf, col2X, heroCardBounds_.getY() + 22, 130, 22, juce::Justification::centredLeft);
+        g.setFont(palette::studioMonoFont(16.0f, true));
+        g.drawText(spBuf, col2X, valY, 130, 22, juce::Justification::centredLeft);
 
-        char incBuf[48];
-        std::snprintf(incBuf, sizeof(incBuf), "%d included  |  %d excl.", s.includedTracks, s.excludedTracks);
-        g.setColour(pal.textMuted);
-        g.setFont(palette::studioFont(10.0f, false));
-        g.drawText(incBuf, col2X, heroCardBounds_.getY() + 44, 148, 14, juce::Justification::centredLeft);
+        if (showSub)
+        {
+            char incBuf[48];
+            std::snprintf(incBuf, sizeof(incBuf), "%d included  |  %d excl.", s.includedTracks, s.excludedTracks);
+            g.setColour(pal.textMuted);
+            g.setFont(palette::studioFont(10.0f, false));
+            g.drawText(incBuf, col2X, subY, 148, 14, juce::Justification::centredLeft);
+        }
 
         // Telemetry column 3: CONSISTENCY SCORE
         const int col3X = heroCardBounds_.getX() + 372;
@@ -424,19 +437,22 @@ void TitleBarPanel::paint(juce::Graphics& g)
 
         g.setColour(pal.textMuted);
         g.setFont(palette::studioMonoFont(9.0f, true));
-        g.drawText("CONSISTENCY SCORE", col3X, heroCardBounds_.getY() + 8, 140, 14, juce::Justification::centredLeft);
+        g.drawText("CONSISTENCY SCORE", col3X, eyeY, 140, 13, juce::Justification::centredLeft);
 
         g.setColour(pal.spectrumAlbumMean);
-        g.setFont(palette::studioMonoFont(16.5f, true));
+        g.setFont(palette::studioMonoFont(16.0f, true));
         g.drawText(totalActive > 0 ? (juce::String(score) + " / 100") : "-- / 100",
-                   col3X, heroCardBounds_.getY() + 22, 140, 22, juce::Justification::centredLeft);
+                   col3X, valY, 140, 22, juce::Justification::centredLeft);
 
-        g.setColour(pal.textMuted);
-        g.setFont(palette::studioFont(10.0f, false));
-        const juce::String scoreSub = (totalActive == 0) ? "No tracks loaded"
-                                    : (flaggedTracks == 0 ? "All tracks on target"
-                                                          : (juce::String(flaggedTracks) + (flaggedTracks == 1 ? " track needs attention" : " tracks need attention")));
-        g.drawText(scoreSub, col3X, heroCardBounds_.getY() + 44, 160, 14, juce::Justification::centredLeft);
+        if (showSub)
+        {
+            g.setColour(pal.textMuted);
+            g.setFont(palette::studioFont(10.0f, false));
+            const juce::String scoreSub = (totalActive == 0) ? "No tracks loaded"
+                                        : (flaggedTracks == 0 ? "All tracks on target"
+                                                              : (juce::String(flaggedTracks) + (flaggedTracks == 1 ? " track needs attention" : " tracks need attention")));
+            g.drawText(scoreSub, col3X, subY, 160, 14, juce::Justification::centredLeft);
+        }
     }
 }
 
@@ -465,11 +481,12 @@ void TitleBarPanel::resized()
     btnAnalyzeFolder_.setBounds({});
 
     // Bottom zone: Floating Album Health Hero Card
-    heroCardBounds_ = full.reduced(16, 7);
-    auto heroInner = heroCardBounds_.reduced(16, 8);
+    heroCardBounds_ = full.reduced(16, 6);
+    auto heroInner = heroCardBounds_.reduced(16, 6);
 
-    // Target LUFS button sits inside Column 1 under the "ALBUM TARGET" eyebrow
-    auto col1Target = juce::Rectangle<int>(heroCardBounds_.getX() + 18, heroCardBounds_.getY() + 24, 134, 28);
+    // Target LUFS button sits cleanly inside Column 1 under the "ALBUM TARGET" eyebrow
+    const int targetBtnH = std::min(28, std::max(22, heroCardBounds_.getHeight() - 32));
+    auto col1Target = juce::Rectangle<int>(heroCardBounds_.getX() + 18, heroCardBounds_.getY() + 23, 134, targetBtnH);
     if (editingTarget_)
     {
         btnTargetDisplay_.setBounds({});
@@ -480,23 +497,23 @@ void TitleBarPanel::resized()
         btnTargetDisplay_.setBounds(col1Target);
     }
     if (btnTargetReset_.isVisible())
-        btnTargetReset_.setBounds(col1Target.getRight() + 4, col1Target.getY() + 2, 46, 24);
+        btnTargetReset_.setBounds(col1Target.getRight() + 4, col1Target.getY() + 1, 46, targetBtnH - 2);
 
     // Keep lblSpread_ out of the visual way (spread is painted cleanly in Hero Col 2)
     lblSpread_.setBounds({});
 
-    // Right side of Hero Card: Alert Filter Pills + Excl A/B + Cloud + Mixed
-    auto rightTop = heroInner.removeFromTop(28);
-    btnCloudStatus_.setBounds(rightTop.removeFromRight(136)); rightTop.removeFromRight(6);
-    chipClip_.setBounds(rightTop.removeFromRight(66));        rightTop.removeFromRight(5);
-    chipQuiet_.setBounds(rightTop.removeFromRight(70));       rightTop.removeFromRight(5);
-    chipLoud_.setBounds(rightTop.removeFromRight(68));        rightTop.removeFromRight(8);
-    btnAbExclude_.setBounds(rightTop.removeFromRight(92));    rightTop.removeFromRight(6);
+    // Right side of Hero Card: vertically centered Alert Filter Pills + Excl A/B + Cloud + Mixed
+    auto rightRow = heroInner.withSizeKeepingCentre(heroInner.getWidth(), std::min(28, heroInner.getHeight()));
+    btnCloudStatus_.setBounds(rightRow.removeFromRight(136)); rightRow.removeFromRight(6);
+    chipClip_.setBounds(rightRow.removeFromRight(66));        rightRow.removeFromRight(5);
+    chipQuiet_.setBounds(rightRow.removeFromRight(70));       rightRow.removeFromRight(5);
+    chipLoud_.setBounds(rightRow.removeFromRight(68));        rightRow.removeFromRight(8);
+    btnAbExclude_.setBounds(rightRow.removeFromRight(92));    rightRow.removeFromRight(6);
     if (lblMixedChip_.isVisible())
-        lblMixedChip_.setBounds(rightTop.removeFromRight(98));
+        lblMixedChip_.setBounds(rightRow.removeFromRight(98));
 
     if (lblTargetError_.isVisible())
-        lblTargetError_.setBounds(heroInner.removeFromRight(360));
+        lblTargetError_.setBounds(heroCardBounds_.getX() + 18, heroCardBounds_.getBottom() - 16, 360, 14);
 }
 
 void TitleBarPanel::showAddTracksMenu()
