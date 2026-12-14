@@ -19,6 +19,9 @@ cmake -S "${ROOT_DIR}" -B "${BUILD_DIR}" -G Ninja \
   "${JUCE_ARGS[@]}"
 
 cmake --build "${BUILD_DIR}" -j"$(nproc)"
+if [ ! -f "${ROOT_DIR}/tests/engine/fixtures-ext/fix_flac_ref.flac" ]; then
+  python3 "${ROOT_DIR}/tests/engine/gen_container_fixtures.py"
+fi
 ctest --test-dir "${BUILD_DIR}" -E "e2e" --output-on-failure
 
 rm -rf "${STAGE_DIR}"

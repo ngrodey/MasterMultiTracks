@@ -17,6 +17,14 @@ jobs:
       - uses: actions/checkout@v4
       - run: cmake --preset msvc-x64
       - run: cmake --build --preset msvc-x64-release -j
+      - name: Install FFmpeg and generate container decode fixtures
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --no-progress -y
+          }
+          ffmpeg -version
+          python tests/engine/gen_container_fixtures.py
       - run: ctest --test-dir build -C Release --output-on-failure
       - name: Stage Windows x64 executable
         shell: pwsh
@@ -50,10 +58,10 @@ jobs:
 
   macos-universal:
     name: Package macOS Universal (Apple Silicon + Intel)
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - run: brew install ninja
+      - run: brew install ninja ffmpeg
       - run: bash packaging/build_macos.sh
       - uses: actions/upload-artifact@v4
         with:

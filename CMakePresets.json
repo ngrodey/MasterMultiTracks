@@ -4,8 +4,7 @@
   "configurePresets": [
     {
       "name": "msvc-x64",
-      "displayName": "MSVC x64 (VS2022, Windows 10/11 target — OQ-25)",
-      "generator": "Visual Studio 17 2022",
+      "displayName": "MSVC x64 (Visual Studio, Windows 10/11 target — OQ-25)",
       "architecture": "x64",
       "binaryDir": "${sourceDir}/build",
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
