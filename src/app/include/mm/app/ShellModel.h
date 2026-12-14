@@ -24,7 +24,7 @@ namespace mm::app
                         public juce::FileDragAndDropTarget
     {
     public:
-        explicit ShellWindow(const juce::String& title = "MasterMultitracks");
+        explicit ShellWindow(const juce::String& title = "MasterMultiTracks");
 
         static std::unique_ptr<ShellWindow> create(bool visible);
 

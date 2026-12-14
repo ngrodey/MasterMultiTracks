@@ -189,7 +189,7 @@ RestoreResult restoreAlbumFromArchive(store::Store& dstStore,
     juce::ZipFile zip(zipFileObj);
     if (zip.getNumEntries() <= 0 || zip.getIndexOfFileName("album_database.db") < 0)
     {
-        res.error = "Archive is not a valid MasterMultitracks album backup (missing album_database.db).";
+        res.error = "Archive is not a valid MasterMultiTracks album backup (missing album_database.db).";
         return res;
     }
 

@@ -112,7 +112,7 @@ std::string renderPlainText(const SpotReportData& data)
 {
     std::ostringstream out;
     const auto& s = data.snapshot.stats;
-    out << "# MasterMultitracks Spot Report — " << data.snapshot.name << "\n";
+    out << "# MasterMultiTracks Spot Report — " << data.snapshot.name << "\n";
     out << "Target: " << fmt(s.targetLufs) << " LUFS"
         << (s.hasCustomTarget ? " (custom)" : " (album average)")
         << " | Album Average: " << (s.valid ? fmt(s.meanIntegratedLufs) + " LUFS" : "n/a")

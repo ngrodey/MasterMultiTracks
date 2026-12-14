@@ -24,7 +24,7 @@ enum class CloudProvider : int
 
 struct StorageConfig
 {
-    std::string localStorageDir; // defaults to <Documents>/MasterMultitracks
+    std::string localStorageDir; // defaults to <Documents>/MasterMultiTracks
     bool cloudEnabled = false;
     CloudProvider provider = CloudProvider::none;
     std::string cloudFolder;     // local sync root for chosen provider
@@ -70,7 +70,7 @@ std::string cloudProviderKey(CloudProvider p);
 std::string cloudProviderDisplayName(CloudProvider p);
 CloudProvider cloudProviderFromKey(const std::string& key);
 
-// Default local root in the user's Documents folder (<Documents>/MasterMultitracks).
+// Default local root in the user's Documents folder (<Documents>/MasterMultiTracks).
 std::string defaultDocumentsStorageDir();
 
 // Cross-platform auto-detection of local sync roots for Dropbox, Google Drive,
@@ -80,7 +80,7 @@ std::string detectCloudProviderFolder(CloudProvider p);
 StorageConfig loadStorageConfig(const store::Store& store);
 void saveStorageConfig(store::Store& store, const StorageConfig& cfg);
 
-// Active storage root: <cloudFolder>/MasterMultitracks when cloudEnabled and
+// Active storage root: <cloudFolder>/MasterMultiTracks when cloudEnabled and
 // cloudFolder is non-empty, otherwise localStorageDir (default Documents dir).
 std::string effectiveStorageRoot(const StorageConfig& cfg);
 
@@ -110,7 +110,7 @@ std::int64_t importPortableAlbumDb(store::Store& dstStore,
                                    std::string* errorOut = nullptr);
 
 // Syncs the current album (audio tracks + artwork + portable album_database.db)
-// into the album's custom folder or <cloudFolder>/MasterMultitracks/SharedAlbums/<AlbumName>/.
+// into the album's custom folder or <cloudFolder>/MasterMultiTracks/SharedAlbums/<AlbumName>/.
 CloudSyncResult syncAlbumToCloud(const store::Store& store,
                                  const albummodel::AlbumSnapshot& snap,
                                  const StorageConfig& cfg);

@@ -368,7 +368,7 @@ bool tagFlac(const std::vector<std::uint8_t>& src, const fs::path& dst,
     if (!comments.empty())
     {
         std::vector<std::uint8_t> vc;
-        const std::string vendor = "MasterMultitracks";
+        const std::string vendor = "MasterMultiTracks";
         writeU32LE(vc, static_cast<std::uint32_t>(vendor.size()));
         vc.insert(vc.end(), vendor.begin(), vendor.end());
         writeU32LE(vc, static_cast<std::uint32_t>(comments.size()));

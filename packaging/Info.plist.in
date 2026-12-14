@@ -7,9 +7,9 @@
   <key>CFBundleIdentifier</key>
   <string>com.freqthings.mastermultitracks</string>
   <key>CFBundleName</key>
-  <string>MasterMultitracks</string>
+  <string>MasterMultiTracks</string>
   <key>CFBundleDisplayName</key>
-  <string>MasterMultitracks</string>
+  <string>MasterMultiTracks</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>

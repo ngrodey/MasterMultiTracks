@@ -15,11 +15,11 @@ BEGIN
         BLOCK "040904b0"
         BEGIN
             VALUE "CompanyName",      "FreqThings"
-            VALUE "FileDescription",  "MasterMultitracks — Offline Album Loudness, Tonal Balance & Release Studio by FreqThings"
+            VALUE "FileDescription",  "MasterMultiTracks — Offline Album Loudness, Tonal Balance & Release Studio by FreqThings"
             VALUE "FileVersion",      "1.0.0.0"
             VALUE "InternalName",     "mm-app"
             VALUE "OriginalFilename", "mm-app.exe"
-            VALUE "ProductName",      "MasterMultitracks"
+            VALUE "ProductName",      "MasterMultiTracks"
             VALUE "ProductVersion",   "1.0.0"
         END
     END

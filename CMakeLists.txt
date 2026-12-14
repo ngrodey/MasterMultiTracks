@@ -1,8 +1,8 @@
-# MasterMultitracks — root build (lane map: docs/PLAN.md §2; stack: ADR-0001 JUCE 9.0.4 / C++20)
+# MasterMultiTracks — root build (lane map: docs/PLAN.md §2; stack: ADR-0001 JUCE 9.0.4 / C++20)
 # Lane discipline: this file is STO-owned and frozen after M0 except by STO cards.
 # Each lane directory carries its own CMakeLists.txt so lanes never edit this root.
 cmake_minimum_required(VERSION 3.21)
-project(mastermultitracks VERSION 1.0.0 LANGUAGES C CXX)
+project(MasterMultiTracks VERSION 1.0.0 LANGUAGES C CXX)
 if(APPLE)
     enable_language(OBJC OBJCXX)
 endif()
@@ -149,4 +149,4 @@ add_subdirectory(tests/engine)       # ENG lane tests (MM-T02..T07 engine)
 add_subdirectory(tests/compare)      # CTX/core tests (MM-T12/T15a/T19a/T21/T23/T27a/T28/T30)
 add_subdirectory(tests/release)      # Tagging, Artwork, Zip, Cloud Sync & Backup tests
 
-message(STATUS "mastermultitracks scaffold configured (MM-T01)")
+message(STATUS "MasterMultiTracks scaffold configured (MM-T01)")

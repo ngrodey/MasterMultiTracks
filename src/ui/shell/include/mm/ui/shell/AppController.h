@@ -67,7 +67,7 @@ public:
 
     static AppController& instance();
 
-    // Open or switch the SQLite DB (production uses %APPDATA%\MasterMultitracks\mm.db;
+    // Open or switch the SQLite DB (production uses %APPDATA%\MasterMultiTracks\mm.db;
     // e2e tests call openDatabase(tempPath) for isolated restart-persistence verification).
     void ensureDatabaseOpen();
     void openDatabase(const std::string& utf8DbPath);

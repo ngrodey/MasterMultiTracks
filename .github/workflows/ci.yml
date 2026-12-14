@@ -141,7 +141,7 @@ jobs:
       - run: ctest --test-dir build-linux -E "e2e" --output-on-failure
       - uses: actions/upload-artifact@v4
         with:
-          name: MasterMultitracks-Linux-x64
+          name: MasterMultiTracks-Linux-x64
           path: build-linux/src/app/mm-app
 
   build-macos:
@@ -157,5 +157,5 @@ jobs:
       - run: ctest --test-dir build-macos -E "e2e" --output-on-failure
       - uses: actions/upload-artifact@v4
         with:
-          name: MasterMultitracks-macOS-Universal
+          name: MasterMultiTracks-macOS-Universal
           path: build-macos/src/app/mm-app.app

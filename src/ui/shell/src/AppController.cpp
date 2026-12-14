@@ -42,7 +42,7 @@ AppController::AppController()
 std::string AppController::defaultDbPath() const
 {
     const auto appData = juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory)
-                             .getChildFile("MasterMultitracks");
+                             .getChildFile("MasterMultiTracks");
     appData.createDirectory();
     return appData.getChildFile("mm.db").getFullPathName().toStdString();
 }

@@ -116,7 +116,7 @@ CloudProvider cloudProviderFromKey(const std::string& key)
 std::string defaultDocumentsStorageDir()
 {
     const auto docs = juce::File::getSpecialLocation(juce::File::userDocumentsDirectory)
-                          .getChildFile("MasterMultitracks");
+                          .getChildFile("MasterMultiTracks");
     docs.createDirectory();
     return docs.getFullPathName().toStdString();
 }
@@ -253,7 +253,7 @@ std::string effectiveStorageRoot(const StorageConfig& cfg)
 {
     if (cfg.cloudEnabled && !cfg.cloudFolder.empty())
     {
-        const fs::path root = utf8Path(cfg.cloudFolder) / "MasterMultitracks";
+        const fs::path root = utf8Path(cfg.cloudFolder) / "MasterMultiTracks";
         std::error_code ec;
         fs::create_directories(root, ec);
         return pathToUtf8(root);
@@ -332,7 +332,7 @@ EffectiveAlbumStorage resolveAlbumStorage(const StorageConfig& globalCfg,
         {
             eff.cloudEnabled = true;
             eff.provider = globalCfg.provider;
-            const fs::path root = utf8Path(globalCfg.cloudFolder) / "MasterMultitracks";
+            const fs::path root = utf8Path(globalCfg.cloudFolder) / "MasterMultiTracks";
             eff.storageRoot = pathToUtf8(root);
             eff.targetFolder = pathToUtf8(root / "SharedAlbums" / utf8Path(safeAlbum));
         }
@@ -357,7 +357,7 @@ EffectiveAlbumStorage resolveAlbumStorage(const StorageConfig& globalCfg,
             eff.cloudEnabled = false;
             eff.targetFolder.clear();
             eff.storageRoot = (globalCfg.cloudEnabled && !globalCfg.cloudFolder.empty())
-                                  ? pathToUtf8(utf8Path(globalCfg.cloudFolder) / "MasterMultitracks")
+                                  ? pathToUtf8(utf8Path(globalCfg.cloudFolder) / "MasterMultiTracks")
                                   : localDefault;
         }
         else

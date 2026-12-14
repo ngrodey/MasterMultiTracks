@@ -26,16 +26,16 @@ if [ ! -f "${ROOT_DIR}/tests/engine/fixtures-ext/fix_flac_ref.flac" ]; then
 fi
 ctest --test-dir "${BUILD_DIR}" -E "e2e" --output-on-failure
 
-rm -rf "${DIST_DIR}/MasterMultitracks.app" "${STAGE_DMG}"
+rm -rf "${DIST_DIR}/MasterMultiTracks.app" "${STAGE_DMG}"
 mkdir -p "${DIST_DIR}" "${STAGE_DMG}"
-cp -R "${BUILD_DIR}/src/app/mm-app.app" "${DIST_DIR}/MasterMultitracks.app"
-ditto -c -k --keepParent "${DIST_DIR}/MasterMultitracks.app" "${DIST_DIR}/MasterMultitracks-macOS-Universal.zip"
+cp -R "${BUILD_DIR}/src/app/mm-app.app" "${DIST_DIR}/MasterMultiTracks.app"
+ditto -c -k --keepParent "${DIST_DIR}/MasterMultiTracks.app" "${DIST_DIR}/MasterMultiTracks-macOS-Universal.zip"
 
-cp -R "${DIST_DIR}/MasterMultitracks.app" "${STAGE_DMG}/MasterMultitracks.app"
+cp -R "${DIST_DIR}/MasterMultiTracks.app" "${STAGE_DMG}/MasterMultiTracks.app"
 ln -s /Applications "${STAGE_DMG}/Applications"
 for attempt in 1 2 3; do
-  if hdiutil create -volname "MasterMultitracks" -srcfolder "${STAGE_DMG}" -ov -format UDZO \
-       "${DIST_DIR}/MasterMultitracks-macOS-Universal.dmg"; then
+  if hdiutil create -volname "MasterMultiTracks" -srcfolder "${STAGE_DMG}" -ov -format UDZO \
+       "${DIST_DIR}/MasterMultiTracks-macOS-Universal.dmg"; then
     break
   fi
   [ "${attempt}" -eq 3 ] && exit 1
@@ -43,6 +43,6 @@ for attempt in 1 2 3; do
 done
 rm -rf "${STAGE_DMG}"
 
-echo "macOS universal bundle complete: ${DIST_DIR}/MasterMultitracks.app"
-echo "macOS ZIP created: ${DIST_DIR}/MasterMultitracks-macOS-Universal.zip"
-echo "macOS DMG created: ${DIST_DIR}/MasterMultitracks-macOS-Universal.dmg"
+echo "macOS universal bundle complete: ${DIST_DIR}/MasterMultiTracks.app"
+echo "macOS ZIP created: ${DIST_DIR}/MasterMultiTracks-macOS-Universal.zip"
+echo "macOS DMG created: ${DIST_DIR}/MasterMultiTracks-macOS-Universal.dmg"

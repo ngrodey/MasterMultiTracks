@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=MasterMultitracks
+Name=MasterMultiTracks
 Comment=Offline album loudness, true peak, tonal balance, and release studio by FreqThings
 Exec=mm-app
 Terminal=false
