@@ -19,4 +19,4 @@ tests/engine/standalone/*/probe*.cpp
 tests/engine/standalone/*/build_probe*.bat
 *build_probe*
 *probe*.cpp
-Testing/
+/Testing/
