@@ -38,6 +38,7 @@ private:
 
     Tab activeTab_ = Tab::recents;
 
+    juce::ComboBox tabSelector_;
     juce::TextButton tabRecents_{ "Recents" };
     juce::TextButton tabRefs_{ "Refs" };
     juce::TextButton tabGenres_{ "Genres" };

@@ -30,24 +30,24 @@ TitleBarPanel::TitleBarPanel()
             syncFromState();
         }
     });
-    setupBtn(btnAnalyzeFolder_, "am-btn-analyze-folder", [this] { openFolderPicker(); });
-    setupBtn(btnAddTracks_,     "wf-btn-add-tracks",     [this] { openAddTracksPicker(); });
+    setupBtn(btnAddTracks_,     "wf-btn-add-tracks",     [this] { showAddTracksMenu(); });
     setupBtn(btnRefresh_,       "am-btn-refresh",        [] { AppController::instance().refreshCurrentAlbum(); });
     setupBtn(btnExportMenu_,    "wf-btn-export-menu",    [this] { showExportMenu(); });
     setupBtn(btnCloudStatus_,   "wf-btn-cloud-status",   [] { AppController::instance().syncCurrentAlbumToCloud(); });
 
-    // Keep secondary action buttons mounted (hidden from top chrome, reachable via Export/Actions menu & E2E tests)
+    // Keep secondary/legacy action buttons mounted (hidden from top chrome, reachable via menus & E2E tests)
     auto setupHiddenBtn = [this](juce::TextButton& b, const char* cid, std::function<void()> cb)
     {
         b.setComponentID(cid);
         b.onClick = std::move(cb);
         addChildComponent(b);
     };
-    setupHiddenBtn(btnAnalyzeFiles_, "am-btn-analyze-files", [this] { openFilesPicker(); });
-    setupHiddenBtn(btnNewAlbum_,     "wf-btn-new-album",     [] { AppController::instance().createNewAlbum({}); });
-    setupHiddenBtn(btnExportHtml_,   "wf-btn-export-html",   [this] { openExportHtmlDialog(); });
-    setupHiddenBtn(btnExportZip_,    "wf-btn-export-zip",    [this] { openExportZipDialog(); });
-    setupHiddenBtn(btnCopyReport_,   "wf-btn-copy-report",   [] { AppController::instance().copySpotReportText(); });
+    setupHiddenBtn(btnAnalyzeFolder_, "am-btn-analyze-folder", [this] { openFolderPicker(); });
+    setupHiddenBtn(btnAnalyzeFiles_,  "am-btn-analyze-files",  [this] { openFilesPicker(); });
+    setupHiddenBtn(btnNewAlbum_,      "wf-btn-new-album",      [] { AppController::instance().createNewAlbum({}); });
+    setupHiddenBtn(btnExportHtml_,    "wf-btn-export-html",    [this] { openExportHtmlDialog(); });
+    setupHiddenBtn(btnExportZip_,     "wf-btn-export-zip",     [this] { openExportZipDialog(); });
+    setupHiddenBtn(btnCopyReport_,    "wf-btn-copy-report",    [] { AppController::instance().copySpotReportText(); });
 
     setupBtn(btnTargetDisplay_, "cc-target-display", [this]
     {
@@ -111,7 +111,7 @@ TitleBarPanel::TitleBarPanel()
     // M3 shape roles: Filter Chips use 8dp rounded shape; Outlined secondary controls get hairline borders
     for (auto* chip : { &btnToggleSidebar_, &btnTargetDisplay_, &btnAbExclude_, &chipLoud_, &chipQuiet_, &chipClip_, &btnCloudStatus_ })
         chip->getProperties().set("mmShape", "chip");
-    for (auto* outBtn : { &btnAddTracks_, &btnRefresh_, &btnExportMenu_, &btnExportHtml_, &btnExportZip_, &btnCopyReport_, &btnViews_, &btnTheme_, &btnZoomOut_, &btnZoomReset_, &btnZoomIn_ })
+    for (auto* outBtn : { &btnRefresh_, &btnExportMenu_, &btnExportHtml_, &btnExportZip_, &btnCopyReport_, &btnViews_, &btnTheme_, &btnZoomOut_, &btnZoomReset_, &btnZoomIn_ })
         outBtn->getProperties().set("mmOutlined", true);
 
     setupBtn(btnViews_, "vz-btn-views", [this] { showViewsPopup(); });
@@ -193,12 +193,14 @@ void TitleBarPanel::syncFromState()
                 sidebarOpen ? pal.primaryContainer : pal.bgSurface,
                 sidebarOpen ? pal.onPrimaryContainer : pal.textPrimary);
 
+    btnAddTracks_.setButtonText("+ Add Tracks v");
+    styleButton(btnAddTracks_, pal.accent, pal.onAccent);
     styleButton(btnAnalyzeFolder_, pal.accent, pal.onAccent);
 
     for (auto* b : { &btnAnalyzeFiles_, &btnNewAlbum_, &btnTargetReset_ })
         styleButton(*b, pal.secondaryContainer, pal.onSecondaryContainer);
 
-    for (auto* b : { &btnAddTracks_, &btnRefresh_, &btnExportMenu_, &btnExportHtml_, &btnExportZip_, &btnCopyReport_,
+    for (auto* b : { &btnRefresh_, &btnExportMenu_, &btnExportHtml_, &btnExportZip_, &btnCopyReport_,
                      &btnViews_, &btnTheme_, &btnZoomOut_, &btnZoomReset_, &btnZoomIn_ })
         styleButton(*b, pal.secondaryContainer, pal.textPrimary);
 
@@ -353,7 +355,7 @@ void TitleBarPanel::paint(juce::Graphics& g)
         const int totRem = static_cast<int>(totalSec) % 60;
         char metaBuf[96];
         if (snap.tracks.empty())
-            std::snprintf(metaBuf, sizeof(metaBuf), "Drop folder or click Analyze Folder");
+            std::snprintf(metaBuf, sizeof(metaBuf), "Drop folder or click + Add Tracks");
         else
             std::snprintf(metaBuf, sizeof(metaBuf), "%zu Tracks  |  %d:%02d  |  Offline Studio",
                           snap.tracks.size(), totMin, totRem);
@@ -456,11 +458,11 @@ void TitleBarPanel::resized()
     btnZoomReset_.setBounds(top.removeFromLeft(44));      top.removeFromLeft(2);
     btnZoomIn_.setBounds(top.removeFromLeft(24));
 
-    // Right side primary CTA cluster (Concept B v2)
-    btnAnalyzeFolder_.setBounds(top.removeFromRight(116)); top.removeFromRight(6);
-    btnExportMenu_.setBounds(top.removeFromRight(84));     top.removeFromRight(6);
-    btnRefresh_.setBounds(top.removeFromRight(66));        top.removeFromRight(6);
-    btnAddTracks_.setBounds(top.removeFromRight(76));
+    // Right side primary CTA cluster (Concept B v2 — + Add Tracks prompts Files vs Entire Folder)
+    btnAddTracks_.setBounds(top.removeFromRight(118));  top.removeFromRight(6);
+    btnExportMenu_.setBounds(top.removeFromRight(84));  top.removeFromRight(6);
+    btnRefresh_.setBounds(top.removeFromRight(68));
+    btnAnalyzeFolder_.setBounds({});
 
     // Bottom zone: Floating Album Health Hero Card
     heroCardBounds_ = full.reduced(16, 7);
@@ -495,6 +497,33 @@ void TitleBarPanel::resized()
 
     if (lblTargetError_.isVisible())
         lblTargetError_.setBounds(heroInner.removeFromRight(360));
+}
+
+void TitleBarPanel::showAddTracksMenu()
+{
+    const bool hasOpen = AppController::instance().hasOpenAlbum();
+    juce::PopupMenu m;
+    m.addItem(1, hasOpen ? "Add Audio Tracks (Files)..." : "Select Audio Tracks (Files)...");
+    m.addItem(2, hasOpen ? "Add Entire Folder..."        : "Select Entire Folder...");
+    if (hasOpen)
+    {
+        m.addSeparator();
+        m.addItem(3, "Open Folder as New Album...");
+        m.addItem(4, "Create New Empty Album");
+    }
+
+    m.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&btnAddTracks_),
+                    [this](int r)
+    {
+        switch (r)
+        {
+            case 1: openAddTracksPicker(); break;
+            case 2: openAddFolderPicker(); break;
+            case 3: openFolderPicker(); break;
+            case 4: AppController::instance().createNewAlbum({}); break;
+            default: break;
+        }
+    });
 }
 
 void TitleBarPanel::showExportMenu()
@@ -592,17 +621,39 @@ void TitleBarPanel::openFilesPicker()
 
 void TitleBarPanel::openAddTracksPicker()
 {
-    fileChooser_ = std::make_unique<juce::FileChooser>("Add Tracks or Folder to Open Album");
+    fileChooser_ = std::make_unique<juce::FileChooser>(
+        "Select Audio Tracks", juce::File{}, "*.wav;*.aiff;*.aif;*.flac;*.mp3");
     fileChooser_->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles
-                                  | juce::FileBrowserComponent::canSelectDirectories
                                   | juce::FileBrowserComponent::canSelectMultipleItems,
                               [](const juce::FileChooser& fc)
     {
         std::vector<std::string> paths;
         for (const auto& f : fc.getResults())
             paths.push_back(f.getFullPathName().toStdString());
-        if (!paths.empty())
-            AppController::instance().addTracksToCurrentAlbum(paths);
+        if (paths.empty())
+            return;
+        auto& ctrl = AppController::instance();
+        if (ctrl.hasOpenAlbum())
+            ctrl.addTracksToCurrentAlbum(paths);
+        else
+            ctrl.analyzePaths(paths);
+    });
+}
+
+void TitleBarPanel::openAddFolderPicker()
+{
+    fileChooser_ = std::make_unique<juce::FileChooser>("Select Entire Album or Tracks Folder");
+    fileChooser_->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,
+                              [](const juce::FileChooser& fc)
+    {
+        const auto f = fc.getResult();
+        if (!f.exists())
+            return;
+        auto& ctrl = AppController::instance();
+        if (ctrl.hasOpenAlbum())
+            ctrl.addTracksToCurrentAlbum({ f.getFullPathName().toStdString() });
+        else
+            ctrl.analyzePaths({ f.getFullPathName().toStdString() });
     });
 }
 

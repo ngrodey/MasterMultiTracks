@@ -26,9 +26,11 @@ private:
     void syncFromState();
     void showViewsPopup();
     void showExportMenu();
+    void showAddTracksMenu();
     void openFolderPicker();
     void openFilesPicker();
     void openAddTracksPicker();
+    void openAddFolderPicker();
     void openExportHtmlDialog();
     void openExportZipDialog();
 

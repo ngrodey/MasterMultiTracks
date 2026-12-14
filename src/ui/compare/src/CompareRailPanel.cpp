@@ -23,11 +23,28 @@ CompareRailPanel::CompareRailPanel()
 {
     setComponentID("ui-compare-rail");
 
+    tabSelector_.setComponentID("cc-left-rail-selector");
+    tabSelector_.addItem("Recent Albums",         1);
+    tabSelector_.addItem("Reference Tracks",      2);
+    tabSelector_.addItem("Genre Comparison",      3);
+    tabSelector_.addItem("Alerts & Acknowledged", 4);
+    tabSelector_.addItem("Run History & Diff",    5);
+    tabSelector_.addItem("Cloud & Backup",        6);
+    tabSelector_.setSelectedId(1, juce::dontSendNotification);
+    tabSelector_.onChange = [this]
+    {
+        const int sel = tabSelector_.getSelectedId();
+        if (sel >= 1 && sel <= 6)
+            setActiveTab(static_cast<Tab>(sel - 1));
+    };
+    addAndMakeVisible(tabSelector_);
+
+    // Keep legacy tab buttons mounted (hidden) for E2E componentID compatibility
     auto wireTab = [this](juce::TextButton& b, const char* cid, Tab t)
     {
         b.setComponentID(cid);
         b.onClick = [this, t] { setActiveTab(t); };
-        addAndMakeVisible(b);
+        addChildComponent(b);
     };
     wireTab(tabRecents_, "wf-tab-recents", Tab::recents);
     wireTab(tabRefs_,    "cc-tab-refs",    Tab::refs);
@@ -258,6 +275,9 @@ CompareRailPanel::~CompareRailPanel()
 void CompareRailPanel::setActiveTab(Tab t)
 {
     activeTab_ = t;
+    const int targetId = static_cast<int>(t) + 1;
+    if (tabSelector_.getSelectedId() != targetId)
+        tabSelector_.setSelectedId(targetId, juce::dontSendNotification);
     onAppStateChanged();
 }
 
@@ -952,33 +972,36 @@ void CompareRailPanel::openRelocatePicker(std::int64_t albumId)
 void CompareRailPanel::paint(juce::Graphics& g)
 {
     const auto& pal = shell::AppController::instance().paletteTokens();
-    palette::paintStudioBackdrop(g, *this, pal, 0.22f);
+    palette::paintStudioBackdrop(g, *this, pal, 0.0f);
 
-    // M3 Full-Pill Segmented Navigation Bar container
-    auto tabBg = getLocalBounds().reduced(10, 10).removeFromTop(32).toFloat();
+    // Floating Library card matching Concept B v2 Deep-Dive card
+    const auto card = getLocalBounds().toFloat().reduced(8.0f, 6.0f);
     g.setColour(pal.bgSurface);
-    g.fillRoundedRectangle(tabBg, 16.0f);
-    g.setColour(pal.borderSubtle);
-    g.drawRoundedRectangle(tabBg, 16.0f, 1.0f);
+    g.fillRoundedRectangle(card, 14.0f);
+    g.setColour(pal.border);
+    g.drawRoundedRectangle(card, 14.0f, 1.0f);
 
-    g.setColour(pal.borderSubtle);
-    g.drawLine(static_cast<float>(getWidth() - 1), 0.0f,
-               static_cast<float>(getWidth() - 1), static_cast<float>(getHeight()), 1.0f);
+    g.setColour(pal.accentHover);
+    g.setFont(palette::studioMonoFont(9.5f, true));
+    g.drawText("LIBRARY",
+               static_cast<int>(card.getX()) + 14, static_cast<int>(card.getY()) + 10,
+               160, 14, juce::Justification::centredLeft);
 }
 
 void CompareRailPanel::resized()
 {
-    auto r = getLocalBounds().reduced(10, 10);
-    auto tabs = r.removeFromTop(32).reduced(3, 3);
-    const int tw = tabs.getWidth() / 6;
-    tabRecents_.setBounds(tabs.removeFromLeft(tw));
-    tabRefs_.setBounds(tabs.removeFromLeft(tw));
-    tabGenres_.setBounds(tabs.removeFromLeft(tw));
-    tabAlerts_.setBounds(tabs.removeFromLeft(tw));
-    tabHistory_.setBounds(tabs.removeFromLeft(tw));
-    tabCloud_.setBounds(tabs);
+    auto r = getLocalBounds().reduced(18, 14);
+    r.removeFromTop(16); // Room for "LIBRARY" eyebrow
 
-    r.removeFromTop(8);
+    tabSelector_.setBounds(r.removeFromTop(32));
+    tabRecents_.setBounds({});
+    tabRefs_.setBounds({});
+    tabGenres_.setBounds({});
+    tabAlerts_.setBounds({});
+    tabHistory_.setBounds({});
+    tabCloud_.setBounds({});
+
+    r.removeFromTop(10);
     if (activeTab_ == Tab::refs)
     {
         auto tb = r.removeFromTop(30);
