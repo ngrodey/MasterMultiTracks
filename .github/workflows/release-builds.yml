@@ -18,16 +18,15 @@ jobs:
       - run: cmake --preset msvc-x64
       - run: cmake --build --preset msvc-x64-release -j
       - run: ctest --test-dir build -C Release --output-on-failure
-      - name: Stage Windows portable zip
+      - name: Stage Windows x64 executable
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path dist/MasterMultitracks | Out-Null
-          Copy-Item build/src/app/Release/mm-app.exe dist/MasterMultitracks/MasterMultitracks.exe
-          Compress-Archive -Path dist/MasterMultitracks -DestinationPath dist/MasterMultitracks-Windows-x64.zip -Force
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item build/src/app/Release/mm-app.exe dist/MasterMultitracks-Windows-x64.exe
       - uses: actions/upload-artifact@v4
         with:
           name: MasterMultitracks-Windows-x64
-          path: dist/MasterMultitracks-Windows-x64.zip
+          path: dist/MasterMultitracks-Windows-x64.exe
 
   linux-x64:
     name: Package Linux x64
@@ -39,10 +38,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ninja-build pkg-config file ffmpeg libasound2-dev libfreetype6-dev libfontconfig1-dev libx11-dev libxext-dev libxinerama-dev libxrandr-dev libxcursor-dev libxcomposite-dev libxi-dev libxrender-dev
       - run: bash packaging/build_linux.sh
+      - name: Stage direct Linux x64 executable
+        run: |
+          mkdir -p dist
+          cp build-linux/src/app/mm-app dist/MasterMultitracks-Linux-x64
+          chmod +x dist/MasterMultitracks-Linux-x64
       - uses: actions/upload-artifact@v4
         with:
           name: MasterMultitracks-Linux-x64
-          path: dist/MasterMultitracks-Linux-x64.tar.gz
+          path: dist/MasterMultitracks-Linux-x64
 
   macos-universal:
     name: Package macOS Universal (Apple Silicon + Intel)
@@ -54,9 +58,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: MasterMultitracks-macOS-Universal
-          path: |
-            dist/MasterMultitracks-macOS-Universal.zip
-            dist/MasterMultitracks-macOS-Universal.dmg
+          path: dist/MasterMultitracks-macOS-Universal.dmg
 
   publish-release:
     name: Publish GitHub Release
@@ -73,13 +75,17 @@ jobs:
       - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           TAG_NAME: ${{ github.ref_name }}
         run: |
           ls -lh release-assets/
           NOTES=$(cat <<'EOF'
           ## MasterMultitracks Release
 
-          Cross-platform desktop release (**Windows x64**, **Linux x64**, and **macOS Universal Apple Silicon + Intel**).
+          Download the installer/executable for your operating system below:
+          - **Windows (x64)**: `MasterMultitracks-Windows-x64.exe` — double-click to launch.
+          - **Linux (x64)**: `MasterMultitracks-Linux-x64` — run `chmod +x MasterMultitracks-Linux-x64 && ./MasterMultitracks-Linux-x64`.
+          - **macOS (Universal Apple Silicon + Intel)**: `MasterMultitracks-macOS-Universal.dmg` — open the DMG and drag `MasterMultitracks.app` to Applications.
 
           ### Highlights
           - Material Design 3 dark/light UI with 15 Coolors palettes, subtle seamless backdrop gradient, resizable panels, 3-band DJ deck waveforms, and live tri-color 4096-pt FFT EQ
@@ -89,11 +95,12 @@ jobs:
           - Track genre assignment and live genre-average LUFS comparisons (album peers, cross-album library average, and curated industry benchmarks)
           EOF
           )
-          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
-            gh release upload "$TAG_NAME" release-assets/* --clobber
-            gh release edit "$TAG_NAME" --notes "$NOTES"
+          if gh release view "$TAG_NAME" --repo "$GH_REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" release-assets/* --repo "$GH_REPO" --clobber
+            gh release edit "$TAG_NAME" --repo "$GH_REPO" --notes "$NOTES"
           else
             gh release create "$TAG_NAME" release-assets/* \
+              --repo "$GH_REPO" \
               --title "MasterMultitracks $TAG_NAME" \
               --notes "$NOTES"
           fi
