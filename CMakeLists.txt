@@ -2,7 +2,7 @@
 # Lane discipline: this file is STO-owned and frozen after M0 except by STO cards.
 # Each lane directory carries its own CMakeLists.txt so lanes never edit this root.
 cmake_minimum_required(VERSION 3.21)
-project(mastermultitracks VERSION 0.1.0 LANGUAGES C CXX)
+project(mastermultitracks VERSION 1.0.0 LANGUAGES C CXX)
 if(APPLE)
     enable_language(OBJC OBJCXX)
 endif()
@@ -61,7 +61,7 @@ add_library(mm_juce_gui_runtime STATIC src/app/src/juce_runtime_anchor.cpp)
 # Offline Desktop V1: disable libcurl & OS web browser deps so Linux/macOS builds stay lean & 100% offline.
 set(MM_JUCE_PLATFORM_LIBS)
 if(APPLE)
-    foreach(fw Cocoa CoreAudio AudioToolbox CoreMIDI CoreFoundation CoreGraphics CoreText QuartzCore Metal Accelerate IOKit Security)
+    foreach(fw Cocoa Foundation CoreAudio AudioToolbox CoreMIDI CoreFoundation CoreGraphics CoreText QuartzCore Metal MetalKit Accelerate IOKit Security WebKit UniformTypeIdentifiers)
         find_library(MM_FW_${fw} ${fw})
         if(MM_FW_${fw})
             list(APPEND MM_JUCE_PLATFORM_LIBS ${MM_FW_${fw}})
