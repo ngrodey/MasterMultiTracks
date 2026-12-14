@@ -1,0 +1,133 @@
+name: CI
+# MM-T01 scaffold (card: "CI green on empty suites"). Stages: build / unit /
+# golden / e2e + commitlint + engine purity guard (AC-AM-027) + a
+# network-disabled analyze stage (AC-AM-026 substrate; full analyze flow
+# offline gate closes in MM-T32). Windows runner per OQ-25 (Windows-first MVP).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CMAKE_BUILD_PRESET: msvc-x64
+
+jobs:
+  commitlint:
+    name: commitlint (area prefixes)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate commit messages
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            python .github/scripts/commitlint.py --range "${BASE_SHA}..${HEAD_SHA}"
+          elif [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ] || [ -z "$BEFORE_SHA" ]; then
+            python .github/scripts/commitlint.py --last 1
+          else
+            python .github/scripts/commitlint.py --range "${BEFORE_SHA}..${HEAD_SHA}"
+          fi
+
+  purity-guard:
+    name: engine import-graph purity guard (AC-AM-027)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python .github/scripts/purity_guard.py .
+
+  build:
+    name: build (Windows / MSVC x64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: deps-juce-9.0.4-${{ hashFiles('CMakeLists.txt') }}
+      - run: cmake --preset msvc-x64
+      - run: cmake --build --preset $env:CMAKE_BUILD_PRESET
+
+  unit:
+    name: unit suite
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake --preset msvc-x64
+      - run: cmake --build --preset $env:CMAKE_BUILD_PRESET
+      - run: python .github/scripts/ctest_stage.py unit
+
+  golden:
+    name: golden suite (oracle corpus, MM-T03)
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake --preset msvc-x64
+      - run: cmake --build --preset $env:CMAKE_BUILD_PRESET
+      - run: python .github/scripts/ctest_stage.py golden
+
+  e2e:
+    name: e2e harness (componentID, R-2)
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake --preset msvc-x64
+      - run: cmake --build --preset $env:CMAKE_BUILD_PRESET
+      - run: python .github/scripts/ctest_stage.py e2e
+
+  analyze-offline:
+    name: analyze flow, network-disabled (AC-AM-026)
+    needs: build
+    runs-on: windows-latest
+    env:
+      MM_OFFLINE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      # Structural half of the offline guarantee is static: purity guard blocks
+      # network imports in the engine. Behavioural half (real analyze flow with
+      # no network interface) lands with the engine suites in MM-T32; this
+      # stage runs the harness under the offline persona meanwhile.
+      - run: python .github/scripts/purity_guard.py .
+      - run: cmake --preset msvc-x64
+      - run: cmake --build --preset $env:CMAKE_BUILD_PRESET
+      - run: python .github/scripts/ctest_stage.py e2e
+
+  build-linux:
+    name: build & test (Linux / x64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux audio/X11 dev libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build pkg-config ffmpeg libasound2-dev libfreetype6-dev libfontconfig1-dev libx11-dev libxext-dev libxinerama-dev libxrandr-dev libxcursor-dev libxcomposite-dev libxi-dev libxrender-dev
+      - run: cmake --preset linux-x64-release
+      - run: cmake --build --preset linux-x64-release -j
+      - run: ctest --test-dir build-linux -E "e2e" --output-on-failure
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MasterMultitracks-Linux-x64
+          path: build-linux/src/app/mm-app
+
+  build-macos:
+    name: build & test (macOS / Universal arm64+x86_64)
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install ninja
+      - run: cmake --preset macos-universal-release
+      - run: cmake --build --preset macos-universal-release -j
+      - run: ctest --test-dir build-macos -E "e2e" --output-on-failure
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MasterMultitracks-macOS-Universal
+          path: build-macos/src/app/mm-app.app

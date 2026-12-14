@@ -1,0 +1,7 @@
+{
+  "_comment": "OQ-10 alert thresholds (docs/specs/00-index.md). Loud/Quiet: integrated >= target +/- delta LU. Clip: TP dBTP floor. Band drift: |band dB| vs album band mean. Settings-table override lands with MM-T08; alert engine consumes in MM-T15a.",
+  "loudDeltaLU": 1.5,
+  "quietDeltaLU": 1.5,
+  "clipDbtp": -0.3,
+  "bandDriftDb": 3.0
+}

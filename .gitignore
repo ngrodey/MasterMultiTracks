@@ -1,0 +1,22 @@
+build/
+build-*/
+dist/
+.cache/
+CMakeUserPresets.json
+*.zip
+*.obj
+*.log
+
+# MM-T02: ffmpeg-generated AIFF/FLAC decode fixtures (regenerate:
+# python tests/engine/gen_container_fixtures.py)
+tests/engine/fixtures-ext/
+build/
+build_*/
+tests/engine/standalone/build*/
+__pycache__/
+.git-info-tmp/
+tests/engine/standalone/*/probe*.cpp
+tests/engine/standalone/*/build_probe*.bat
+*build_probe*
+*probe*.cpp
+Testing/

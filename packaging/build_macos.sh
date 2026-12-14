@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+BUILD_DIR="${ROOT_DIR}/build-macos"
+DIST_DIR="${ROOT_DIR}/dist"
+STAGE_DMG="${DIST_DIR}/dmg-root"
+
+JUCE_ARGS=()
+if [ -d "${ROOT_DIR}/build-ninja/_deps/juce-src" ]; then
+  JUCE_ARGS+=("-DFETCHCONTENT_SOURCE_DIR_JUCE=${ROOT_DIR}/build-ninja/_deps/juce-src")
+elif [ -d "${ROOT_DIR}/build/_deps/juce-src" ]; then
+  JUCE_ARGS+=("-DFETCHCONTENT_SOURCE_DIR_JUCE=${ROOT_DIR}/build/_deps/juce-src")
+fi
+
+cmake -S "${ROOT_DIR}" -B "${BUILD_DIR}" -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
+  -DCMAKE_OSX_DEPLOYMENT_TARGET="12.0" \
+  -DJUCE_MODULES_ONLY=ON \
+  "${JUCE_ARGS[@]}"
+
+cmake --build "${BUILD_DIR}" -j"$(sysctl -n hw.ncpu)"
+ctest --test-dir "${BUILD_DIR}" -E "e2e" --output-on-failure
+
+rm -rf "${DIST_DIR}/MasterMultitracks.app" "${STAGE_DMG}"
+mkdir -p "${DIST_DIR}" "${STAGE_DMG}"
+cp -R "${BUILD_DIR}/src/app/mm-app.app" "${DIST_DIR}/MasterMultitracks.app"
+ditto -c -k --keepParent "${DIST_DIR}/MasterMultitracks.app" "${DIST_DIR}/MasterMultitracks-macOS-Universal.zip"
+
+cp -R "${DIST_DIR}/MasterMultitracks.app" "${STAGE_DMG}/MasterMultitracks.app"
+ln -s /Applications "${STAGE_DMG}/Applications"
+for attempt in 1 2 3; do
+  if hdiutil create -volname "MasterMultitracks" -srcfolder "${STAGE_DMG}" -ov -format UDZO \
+       "${DIST_DIR}/MasterMultitracks-macOS-Universal.dmg"; then
+    break
+  fi
+  [ "${attempt}" -eq 3 ] && exit 1
+  sleep 2
+done
+rm -rf "${STAGE_DMG}"
+
+echo "macOS universal bundle complete: ${DIST_DIR}/MasterMultitracks.app"
+echo "macOS ZIP created: ${DIST_DIR}/MasterMultitracks-macOS-Universal.zip"
+echo "macOS DMG created: ${DIST_DIR}/MasterMultitracks-macOS-Universal.dmg"

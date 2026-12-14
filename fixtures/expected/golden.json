@@ -1,0 +1,1393 @@
+{
+  "album": {
+    "derived": {
+      "max_integrated_lufs": -11.0,
+      "mean_integrated_lufs": -16.38,
+      "min_integrated_lufs": -24.0,
+      "spread_lu": 13.0
+    },
+    "dir": "album-loud-quiet-12",
+    "predicted_chips_oq10": {
+      "clip": [
+        "album-loud-quiet-12/track_01.wav"
+      ],
+      "loud": [
+        "album-loud-quiet-12/track_01.wav",
+        "album-loud-quiet-12/track_02.wav",
+        "album-loud-quiet-12/track_03.wav"
+      ],
+      "quiet": [
+        "album-loud-quiet-12/track_10.wav",
+        "album-loud-quiet-12/track_11.wav",
+        "album-loud-quiet-12/track_12.wav"
+      ]
+    },
+    "track_ids": [
+      "track_01",
+      "track_02",
+      "track_03",
+      "track_04",
+      "track_05",
+      "track_06",
+      "track_07",
+      "track_08",
+      "track_09",
+      "track_10",
+      "track_11",
+      "track_12"
+    ]
+  },
+  "fixtures": {
+    "conform_sine997_mono": {
+      "bands_scipy_dbfs": {
+        "bass": -66.071,
+        "high": -90.888,
+        "high_mid": -57.961,
+        "low_mid": -23.066,
+        "sub": -62.181
+      },
+      "channels": 1,
+      "covers_acs": [
+        "AC-AM-013",
+        "AC-AM-016",
+        "AC-AM-019"
+      ],
+      "cross_check": {
+        "integrated_lufs": -23.0534,
+        "lra_lu": 0.9953,
+        "true_peak_dbtp": -19.9939
+      },
+      "decoded_sample_count": 480000,
+      "design": {
+        "note": "BS.1770-4 test tone; K-weighting ~0 dB at 997 Hz; serves as R 128 conformance tone (target anchor)"
+      },
+      "duration_s": 10.0,
+      "expected_st_len_engine": 71,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -23.0,
+        "integrated_threshold_lufs": -33.0,
+        "lra_high_lufs": -23.0,
+        "lra_low_lufs": -23.0,
+        "lra_lu": 0.0,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": -23.012,
+            "st_index": 50,
+            "t_s": 5.0
+          }
+        ],
+        "true_peak_dbtp": -20.0,
+        "st_max_lufs": -23.012
+      },
+      "path": "audio/conform_sine997_mono.wav",
+      "sample_rate": 48000,
+      "sha256": "ddf07a55c08c7f5c7ad9ad08ba7876ff77047cd00ec8d3d296edb104027efe69"
+    },
+    "gated_program_stereo": {
+      "bands_scipy_dbfs": {
+        "bass": -22.949,
+        "high": -24.364,
+        "high_mid": -24.467,
+        "low_mid": -21.333,
+        "sub": -24.245
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-013",
+        "AC-AM-014",
+        "AC-AM-016"
+      ],
+      "cross_check": {
+        "integrated_lufs": -10.1212,
+        "lra_lu": 5.1695,
+        "true_peak_dbtp": 0.9251
+      },
+      "decoded_sample_count": 1152000,
+      "design": {
+        "note": "Relative-gate probe: -40 LUFS middle section sits below the rel. gate -> I ~ -10 LUFS (AC-AM-013); white-burst R 128 compliance material (AC-AM-013)"
+      },
+      "duration_s": 24.0,
+      "expected_st_len_engine": 211,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -10.1,
+        "integrated_threshold_lufs": -21.8,
+        "lra_high_lufs": -9.9,
+        "lra_low_lufs": -15.6,
+        "lra_lu": 5.7,
+        "st_anchors": [
+          {
+            "name": "loud_a",
+            "short_term_lufs": -10.081,
+            "st_index": 40,
+            "t_s": 4.0
+          },
+          {
+            "name": "quiet_b",
+            "short_term_lufs": -39.993,
+            "st_index": 120,
+            "t_s": 12.0
+          },
+          {
+            "name": "loud_c",
+            "short_term_lufs": -10.031,
+            "st_index": 200,
+            "t_s": 20.0
+          }
+        ],
+        "true_peak_dbtp": 0.9,
+        "st_max_lufs": -9.893
+      },
+      "path": "audio/gated_program_stereo.wav",
+      "sample_rate": 48000,
+      "sha256": "2380b9abc1c2c2004d8c58476b9078affdc9b7f949b0fcafa07074b08588754d"
+    },
+    "mismatch_mp3": {
+      "bands_scipy_dbfs": {
+        "bass": -21.26,
+        "high": -98.91,
+        "high_mid": -66.709,
+        "low_mid": -28.623,
+        "sub": -53.346
+      },
+      "channels": 2,
+      "covers_acs": [
+        "EC-AM-01"
+      ],
+      "cross_check": {
+        "integrated_lufs": -16.3719,
+        "lra_lu": 6.6222,
+        "true_peak_dbtp": -13.073
+      },
+      "decoded_sample_count": 480000,
+      "design": {
+        "role": "long member (10 s): duration delta 4 s > 2 s -> NOT a pair, both flagged",
+        "stem": "stem_match"
+      },
+      "duration_s": 10.0,
+      "expected_st_len_engine": 71,
+      "format": "mp3",
+      "golden": {
+        "integrated_lufs": -16.3,
+        "integrated_threshold_lufs": -26.4,
+        "lra_high_lufs": -16.2,
+        "lra_low_lufs": -23.2,
+        "lra_lu": 7.0,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": -16.222,
+            "st_index": 30,
+            "t_s": 3.0
+          }
+        ],
+        "true_peak_dbtp": -13.1,
+        "st_max_lufs": -16.222
+      },
+      "path": "pairing-mismatch/stem_match.mp3",
+      "sample_rate": 48000,
+      "sha256": "d7c53ec853a27747f68d6cfb46711e0227504b82c56bf7fefb7034beae833bcb"
+    },
+    "mismatch_wav": {
+      "bands_scipy_dbfs": {
+        "bass": -18.777,
+        "high": -96.953,
+        "high_mid": -64.225,
+        "low_mid": -26.14,
+        "sub": -50.864
+      },
+      "channels": 2,
+      "covers_acs": [
+        "EC-AM-01"
+      ],
+      "cross_check": {
+        "integrated_lufs": -15.9965,
+        "lra_lu": 1.8699,
+        "true_peak_dbtp": -12.8092
+      },
+      "decoded_sample_count": 288000,
+      "design": {
+        "role": "short member (6 s)",
+        "stem": "stem_match"
+      },
+      "duration_s": 6.0,
+      "expected_st_len_engine": 31,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -16.0,
+        "integrated_threshold_lufs": -26.0,
+        "lra_high_lufs": -16.0,
+        "lra_low_lufs": -16.0,
+        "lra_lu": 0.0,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": -15.956,
+            "st_index": 30,
+            "t_s": 3.0
+          }
+        ],
+        "true_peak_dbtp": -12.8,
+        "st_max_lufs": -15.956
+      },
+      "path": "pairing-mismatch/stem_match.wav",
+      "sample_rate": 48000,
+      "sha256": "adc4e14cc92ce05ef0e8e719eead3e55a18b30f781e7f678375212eb21e95691"
+    },
+    "pair_a_mp3": {
+      "bands_scipy_dbfs": {
+        "bass": -19.05,
+        "high": -86.154,
+        "high_mid": -64.491,
+        "low_mid": -26.409,
+        "sub": -50.799
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-008",
+        "AC-AM-009"
+      ],
+      "cross_check": {
+        "integrated_lufs": -16.2679,
+        "lra_lu": 1.41,
+        "true_peak_dbtp": -11.5704
+      },
+      "decoded_sample_count": 384000,
+      "design": {
+        "bitrate": "192k",
+        "pair": "song_a",
+        "role": "lossy pair member"
+      },
+      "duration_s": 8.0,
+      "expected_st_len_engine": 51,
+      "format": "mp3",
+      "golden": {
+        "integrated_lufs": -16.2,
+        "integrated_threshold_lufs": -26.2,
+        "lra_high_lufs": -16.2,
+        "lra_low_lufs": -16.2,
+        "lra_lu": 0.0,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": -16.228,
+            "st_index": 40,
+            "t_s": 4.0
+          }
+        ],
+        "true_peak_dbtp": -11.6,
+        "st_max_lufs": -16.228
+      },
+      "path": "pairing-mixed/song_a.mp3",
+      "sample_rate": 48000,
+      "sha256": "01f5489d5d47ee0c27409a6bc896a438b2f3f88a903f3a8e594fbafb5034c1b8"
+    },
+    "pair_a_wav": {
+      "bands_scipy_dbfs": {
+        "bass": -18.785,
+        "high": -96.953,
+        "high_mid": -64.235,
+        "low_mid": -26.145,
+        "sub": -50.403
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-008",
+        "AC-AM-009"
+      ],
+      "cross_check": {
+        "integrated_lufs": -16.0031,
+        "lra_lu": 1.41,
+        "true_peak_dbtp": -11.3098
+      },
+      "decoded_sample_count": 384000,
+      "design": {
+        "pair": "song_a",
+        "role": "lossless primary"
+      },
+      "duration_s": 8.0,
+      "expected_st_len_engine": 51,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -16.0,
+        "integrated_threshold_lufs": -26.0,
+        "lra_high_lufs": -16.0,
+        "lra_low_lufs": -16.0,
+        "lra_lu": 0.0,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": -15.963,
+            "st_index": 40,
+            "t_s": 4.0
+          }
+        ],
+        "true_peak_dbtp": -11.3,
+        "st_max_lufs": -15.963
+      },
+      "path": "pairing-mixed/song_a.wav",
+      "sample_rate": 48000,
+      "sha256": "aa8bdb65c88e3d90ea18688619096f67568b03e7d50b5e2cbf038a7fdde4bbff"
+    },
+    "pair_b_wav": {
+      "bands_scipy_dbfs": {
+        "bass": -27.295,
+        "high": -28.59,
+        "high_mid": -28.671,
+        "low_mid": -25.648,
+        "sub": -28.003
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-011",
+        "EC-AM-06"
+      ],
+      "cross_check": {
+        "integrated_lufs": -16.0387,
+        "lra_lu": 1.471,
+        "true_peak_dbtp": -3.2942
+      },
+      "decoded_sample_count": 384000,
+      "design": {
+        "pair": null,
+        "role": "lossless only"
+      },
+      "duration_s": 8.0,
+      "expected_st_len_engine": 51,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -16.0,
+        "integrated_threshold_lufs": -26.0,
+        "lra_high_lufs": -16.0,
+        "lra_low_lufs": -16.0,
+        "lra_lu": 0.1,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": -15.971,
+            "st_index": 40,
+            "t_s": 4.0
+          }
+        ],
+        "true_peak_dbtp": -3.3,
+        "st_max_lufs": -15.947
+      },
+      "path": "pairing-mixed/song_b.wav",
+      "sample_rate": 48000,
+      "sha256": "cb075c7e2a46831e96552b486502bc6c0b382e0a42ed683e52d99f78733341ef"
+    },
+    "pair_c_mp3": {
+      "band_anchor_provenance": {
+        "artifact": {
+          "artifact_rel_path": "expected/juce/pair_c_mp3.juce_oracle_extent.f32.zlib",
+          "sha256_raw_pcm": "7e451bac85cbee4ed5c0a5811b01d249cf919c63bf08bfb28c1afb887ddd61f9",
+          "sha256_zlib": "24650089454f077ae8515e089853c36dec80ca1527148ff9b2932fef59eff3b4"
+        },
+        "cites": [
+          "OQ-32",
+          "AC-AM-018"
+        ],
+        "decode": {
+          "codec_visible_frames": 385920,
+          "lag_frames_vs_ffmpeg": 1105,
+          "oracle_extent_clamp": 384000
+        },
+        "juce_zip_sha256": "71a43295805d4a2c900a2784921ea42e78e52426452fc722542fea8d24240e00",
+        "measurement": "oracle.bands_scipy on pinned-JUCE PCM (float32, clamped to decoded_sample_count)",
+        "replaced": {
+          "high": {
+            "from_anchor": -88.105,
+            "pinned_juce_dbfs": -80.917723,
+            "to_anchor": -80.918
+          },
+          "sub": {
+            "from_anchor": -50.29,
+            "pinned_juce_dbfs": -51.295814,
+            "to_anchor": -51.296
+          }
+        },
+        "ruling": "OQ-32 option (a), owner directive 2026-12-11 (card t_3285a849): pinned-JUCE decode is band truth for unpaired lossy fixtures; analyzer side proven-closed (run-170 alignment probe)",
+        "toolchain": "JUCE 9.0.4 juce_audio_formats (repo CMakeLists FetchContent 9.0.4.zip), MSVC VS2022 x64 C++20; decode dump via juce::AudioFormatManager whole-extent planar read (mp3lib is sequential-only), probe tests/engine/standalone/t06/probe172.cpp",
+        "unchanged_bands": "bass/low_mid/high_mid remain ffmpeg-oracle anchors (pinned-JUCE deltas 0.014/0.012/0.241 dB, inside the 0.5 dB gate)"
+      },
+      "bands_scipy_dbfs": {
+        "bass": -19.129,
+        "high": -80.918,
+        "high_mid": -64.551,
+        "low_mid": -26.491,
+        "sub": -51.296
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-011",
+        "AC-AM-012",
+        "EC-AM-06"
+      ],
+      "cross_check": {
+        "integrated_lufs": -16.3488,
+        "lra_lu": 1.4087,
+        "true_peak_dbtp": -12.359
+      },
+      "decoded_sample_count": 384000,
+      "design": {
+        "pair": null,
+        "role": "unpaired lossy (mixed-folder prompt trigger, OQ-05)"
+      },
+      "duration_s": 8.0,
+      "expected_st_len_engine": 51,
+      "format": "mp3",
+      "golden": {
+        "integrated_lufs": -16.3,
+        "integrated_threshold_lufs": -26.3,
+        "lra_high_lufs": -16.3,
+        "lra_low_lufs": -16.3,
+        "lra_lu": 0.0,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": -16.309,
+            "st_index": 40,
+            "t_s": 4.0
+          }
+        ],
+        "true_peak_dbtp": -12.4,
+        "st_max_lufs": -16.309
+      },
+      "path": "pairing-mixed/song_c.mp3",
+      "sample_rate": 48000,
+      "sha256": "f8c6b562182eafc3f02ffff7d10ea8f154976352e2bd2e882f616e0a7d73e0bc"
+    },
+    "pink_-20lu_stereo": {
+      "bands_scipy_dbfs": {
+        "bass": -31.193,
+        "high": -32.546,
+        "high_mid": -32.667,
+        "low_mid": -29.574,
+        "sub": -32.404
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-013",
+        "AC-AM-014"
+      ],
+      "cross_check": {
+        "integrated_lufs": -20.0006,
+        "lra_lu": 0.9891,
+        "true_peak_dbtp": -7.5309
+      },
+      "decoded_sample_count": 480000,
+      "design": {
+        "note": "Pink noise at -20.0 LUFS (AC-AM-013 material)"
+      },
+      "duration_s": 10.0,
+      "expected_st_len_engine": 71,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -20.0,
+        "integrated_threshold_lufs": -30.0,
+        "lra_high_lufs": -19.9,
+        "lra_low_lufs": -20.0,
+        "lra_lu": 0.1,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": -19.965,
+            "st_index": 50,
+            "t_s": 5.0
+          }
+        ],
+        "true_peak_dbtp": -7.5,
+        "st_max_lufs": -19.912
+      },
+      "path": "audio/pink_-20lu_stereo.wav",
+      "sample_rate": 48000,
+      "sha256": "76b035ea89c7d19b1cb1fbfa7591b26311f7c5a8ca8b9b463274259fa601cd41"
+    },
+    "sine10k_stereo": {
+      "bands_scipy_dbfs": {
+        "bass": -68.489,
+        "high": -23.184,
+        "high_mid": -54.535,
+        "low_mid": -64.543,
+        "sub": -64.536
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-013",
+        "AC-AM-018"
+      ],
+      "cross_check": {
+        "integrated_lufs": -16.694,
+        "lra_lu": 0.9952,
+        "true_peak_dbtp": -19.5776
+      },
+      "decoded_sample_count": 480000,
+      "design": {
+        "note": "High-band concentration (AC-AM-018); K +4 dB shelf makes I > RMS by ~+4 dB"
+      },
+      "duration_s": 10.0,
+      "expected_st_len_engine": 71,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -16.7,
+        "integrated_threshold_lufs": -26.7,
+        "lra_high_lufs": -16.7,
+        "lra_low_lufs": -16.7,
+        "lra_lu": 0.0,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": -16.651,
+            "st_index": 50,
+            "t_s": 5.0
+          }
+        ],
+        "true_peak_dbtp": -19.2,
+        "st_max_lufs": -16.651
+      },
+      "path": "audio/sine_10khz_-20dbfs_stereo.wav",
+      "sample_rate": 48000,
+      "sha256": "e80d7435f036cc2b3560453ee169dbe2a921259e3f85a69600b2786affdfc7c0"
+    },
+    "sine1k_mono": {
+      "bands_scipy_dbfs": {
+        "bass": -66.097,
+        "high": -90.873,
+        "high_mid": -57.841,
+        "low_mid": -23.067,
+        "sub": -62.204
+      },
+      "channels": 1,
+      "covers_acs": [
+        "AC-AM-007",
+        "AC-AM-013"
+      ],
+      "cross_check": {
+        "integrated_lufs": -23.0466,
+        "lra_lu": 0.9952,
+        "true_peak_dbtp": -19.9939
+      },
+      "decoded_sample_count": 480000,
+      "design": {
+        "note": "AC-AM-013 'sine -20 dBFS'; mono decode (AC-AM-007)"
+      },
+      "duration_s": 10.0,
+      "expected_st_len_engine": 71,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -23.0,
+        "integrated_threshold_lufs": -33.0,
+        "lra_high_lufs": -23.0,
+        "lra_low_lufs": -23.0,
+        "lra_lu": 0.0,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": -23.005,
+            "st_index": 50,
+            "t_s": 5.0
+          }
+        ],
+        "true_peak_dbtp": -20.0,
+        "st_max_lufs": -23.005
+      },
+      "path": "audio/sine_1khz_-20dbfs_mono.wav",
+      "sample_rate": 48000,
+      "sha256": "b41ede0e597e20be7dbd978b5086c53877663995afb54d3deee8955916c9e482"
+    },
+    "sine40_stereo": {
+      "bands_scipy_dbfs": {
+        "bass": -43.561,
+        "high": -103.893,
+        "high_mid": -110.37,
+        "low_mid": -89.936,
+        "sub": -23.053
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-013",
+        "AC-AM-018"
+      ],
+      "cross_check": {
+        "integrated_lufs": -26.2799,
+        "lra_lu": 0.9903,
+        "true_peak_dbtp": -19.9939
+      },
+      "decoded_sample_count": 480000,
+      "design": {
+        "note": "Sub-band concentration: Sub >= other bands +20 dB (AC-AM-018); K(40 Hz) heavily attenuated"
+      },
+      "duration_s": 10.0,
+      "expected_st_len_engine": 71,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -26.3,
+        "integrated_threshold_lufs": -36.3,
+        "lra_high_lufs": -26.3,
+        "lra_low_lufs": -26.3,
+        "lra_lu": 0.0,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": -26.26,
+            "st_index": 50,
+            "t_s": 5.0
+          }
+        ],
+        "true_peak_dbtp": -20.0,
+        "st_max_lufs": -26.26
+      },
+      "path": "audio/sine_40hz_-20dbfs_stereo.wav",
+      "sample_rate": 48000,
+      "sha256": "ac360c5a42609a85c4e0d98830ff7c1487bf37032c72846f60878818d3089f6e"
+    },
+    "square_0dbfs_stereo": {
+      "bands_scipy_dbfs": {
+        "bass": -32.109,
+        "high": -16.251,
+        "high_mid": -12.352,
+        "low_mid": -0.629,
+        "sub": -39.254
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-015"
+      ],
+      "cross_check": {
+        "integrated_lufs": 3.0821,
+        "lra_lu": 1.8707,
+        "true_peak_dbtp": 2.0552
+      },
+      "decoded_sample_count": 288000,
+      "design": {
+        "note": "AC-AM-015: 0 dBFS square must read >= +0.1 dBTP under 4x oversampling (overshoot)"
+      },
+      "duration_s": 6.0,
+      "expected_st_len_engine": 31,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": 3.1,
+        "integrated_threshold_lufs": -6.9,
+        "lra_high_lufs": 3.1,
+        "lra_low_lufs": 3.1,
+        "lra_lu": 0.0,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": 3.125,
+            "st_index": 30,
+            "t_s": 3.0
+          }
+        ],
+        "true_peak_dbtp": 2.1,
+        "st_max_lufs": 3.125
+      },
+      "path": "audio/square_1khz_0dbfs_stereo.wav",
+      "sample_rate": 48000,
+      "sha256": "d0f2dea2625b81b4d31af995940aa5dd520fc00c37aacb3384c864148945873f"
+    },
+    "track_01": {
+      "bands_scipy_dbfs": {
+        "bass": -22.398,
+        "high": -23.575,
+        "high_mid": -23.668,
+        "low_mid": -20.668,
+        "sub": -23.844
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-013",
+        "AC-AM-020",
+        "AC-AM-021"
+      ],
+      "cross_check": {
+        "integrated_lufs": -11.0565,
+        "lra_lu": 1.4115,
+        "true_peak_dbtp": 0.535
+      },
+      "decoded_sample_count": 384000,
+      "design": {
+        "kind": "pink",
+        "target_lufs": -11.0
+      },
+      "duration_s": 8.0,
+      "expected_st_len_engine": 51,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -11.0,
+        "integrated_threshold_lufs": -21.0,
+        "lra_high_lufs": -11.0,
+        "lra_low_lufs": -11.1,
+        "lra_lu": 0.1,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": -11.056,
+            "st_index": 40,
+            "t_s": 4.0
+          }
+        ],
+        "true_peak_dbtp": 0.6,
+        "st_max_lufs": -10.937
+      },
+      "path": "album-loud-quiet-12/track_01.wav",
+      "sample_rate": 48000,
+      "sha256": "28e0ab5c4dada3b64981cf0afdb6b005a7a74faea193aeb9592063bebd495459"
+    },
+    "track_02": {
+      "bands_scipy_dbfs": {
+        "bass": -15.828,
+        "high": -94.48,
+        "high_mid": -61.279,
+        "low_mid": -23.189,
+        "sub": -47.296
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-013",
+        "AC-AM-020",
+        "AC-AM-021"
+      ],
+      "cross_check": {
+        "integrated_lufs": -13.0467,
+        "lra_lu": 1.4067,
+        "true_peak_dbtp": -8.9094
+      },
+      "decoded_sample_count": 384000,
+      "design": {
+        "kind": "chord",
+        "target_lufs": -13.0
+      },
+      "duration_s": 8.0,
+      "expected_st_len_engine": 51,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -13.0,
+        "integrated_threshold_lufs": -23.0,
+        "lra_high_lufs": -13.0,
+        "lra_low_lufs": -13.0,
+        "lra_lu": 0.0,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": -13.006,
+            "st_index": 40,
+            "t_s": 4.0
+          }
+        ],
+        "true_peak_dbtp": -8.9,
+        "st_max_lufs": -13.006
+      },
+      "path": "album-loud-quiet-12/track_02.wav",
+      "sample_rate": 48000,
+      "sha256": "4b412c31492018a33b4ae9b08241da56663461c01e67dc03aceb1438be3592aa"
+    },
+    "track_03": {
+      "bands_scipy_dbfs": {
+        "bass": -25.708,
+        "high": -27.073,
+        "high_mid": -27.177,
+        "low_mid": -24.059,
+        "sub": -27.339
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-013",
+        "AC-AM-020",
+        "AC-AM-021"
+      ],
+      "cross_check": {
+        "integrated_lufs": -14.5232,
+        "lra_lu": 1.4642,
+        "true_peak_dbtp": -3.0085
+      },
+      "decoded_sample_count": 384000,
+      "design": {
+        "kind": "pink",
+        "target_lufs": -14.5
+      },
+      "duration_s": 8.0,
+      "expected_st_len_engine": 51,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -14.5,
+        "integrated_threshold_lufs": -24.5,
+        "lra_high_lufs": -14.4,
+        "lra_low_lufs": -14.5,
+        "lra_lu": 0.1,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": -14.439,
+            "st_index": 40,
+            "t_s": 4.0
+          }
+        ],
+        "true_peak_dbtp": -3.0,
+        "st_max_lufs": -14.419
+      },
+      "path": "album-loud-quiet-12/track_03.wav",
+      "sample_rate": 48000,
+      "sha256": "14f48fe14c8fff86ae1e38c34b58f51c7fa51c5b3a34d0d1e147442dde183ef2"
+    },
+    "track_04": {
+      "bands_scipy_dbfs": {
+        "bass": -17.844,
+        "high": -96.189,
+        "high_mid": -63.294,
+        "low_mid": -25.207,
+        "sub": -48.453
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-013",
+        "AC-AM-020",
+        "AC-AM-021"
+      ],
+      "cross_check": {
+        "integrated_lufs": -15.0644,
+        "lra_lu": 1.4116,
+        "true_peak_dbtp": -11.5101
+      },
+      "decoded_sample_count": 384000,
+      "design": {
+        "kind": "chord",
+        "target_lufs": -15.0
+      },
+      "duration_s": 8.0,
+      "expected_st_len_engine": 51,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -15.0,
+        "integrated_threshold_lufs": -25.0,
+        "lra_high_lufs": -15.0,
+        "lra_low_lufs": -15.0,
+        "lra_lu": 0.0,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": -15.024,
+            "st_index": 40,
+            "t_s": 4.0
+          }
+        ],
+        "true_peak_dbtp": -11.5,
+        "st_max_lufs": -15.024
+      },
+      "path": "album-loud-quiet-12/track_04.wav",
+      "sample_rate": 48000,
+      "sha256": "177909ade4beeeb39ec7cf2307dbbfa956b50432b4c984041826a7f01a6e3b84"
+    },
+    "track_05": {
+      "bands_scipy_dbfs": {
+        "bass": -26.531,
+        "high": -28.176,
+        "high_mid": -28.325,
+        "low_mid": -25.116,
+        "sub": -28.032
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-013",
+        "AC-AM-020",
+        "AC-AM-021"
+      ],
+      "cross_check": {
+        "integrated_lufs": -15.5812,
+        "lra_lu": 9.4438,
+        "true_peak_dbtp": -0.7357
+      },
+      "decoded_sample_count": 384000,
+      "design": {
+        "kind": "gated2",
+        "target_lufs": -15.5
+      },
+      "duration_s": 8.0,
+      "expected_st_len_engine": 51,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -15.5,
+        "integrated_threshold_lufs": -25.5,
+        "lra_high_lufs": -13.2,
+        "lra_low_lufs": -21.2,
+        "lra_lu": 8.0,
+        "st_anchors": [
+          {
+            "name": "a",
+            "short_term_lufs": -13.159,
+            "st_index": 35,
+            "t_s": 3.5
+          },
+          {
+            "name": "b",
+            "short_term_lufs": -21.207,
+            "st_index": 75,
+            "t_s": 7.5
+          }
+        ],
+        "true_peak_dbtp": -0.7,
+        "st_max_lufs": -13.148
+      },
+      "path": "album-loud-quiet-12/track_05.wav",
+      "sample_rate": 48000,
+      "sha256": "bd4525fae3d03153f80160e4030e3881a754bf42115c65293a355e9bc929f31a"
+    },
+    "track_06": {
+      "bands_scipy_dbfs": {
+        "bass": -18.797,
+        "high": -96.942,
+        "high_mid": -64.246,
+        "low_mid": -26.16,
+        "sub": -49.809
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-013",
+        "AC-AM-020",
+        "AC-AM-021"
+      ],
+      "cross_check": {
+        "integrated_lufs": -16.0164,
+        "lra_lu": 1.413,
+        "true_peak_dbtp": -11.71
+      },
+      "decoded_sample_count": 384000,
+      "design": {
+        "kind": "chord",
+        "target_lufs": -16.0
+      },
+      "duration_s": 8.0,
+      "expected_st_len_engine": 51,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -16.0,
+        "integrated_threshold_lufs": -26.0,
+        "lra_high_lufs": -16.0,
+        "lra_low_lufs": -16.0,
+        "lra_lu": 0.0,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": -15.976,
+            "st_index": 40,
+            "t_s": 4.0
+          }
+        ],
+        "true_peak_dbtp": -11.7,
+        "st_max_lufs": -15.976
+      },
+      "path": "album-loud-quiet-12/track_06.wav",
+      "sample_rate": 48000,
+      "sha256": "02740657484f2b5bd43e69739b38ef3ef4a1f2126bc2df72dea60b5ccdcd7544"
+    },
+    "track_07": {
+      "bands_scipy_dbfs": {
+        "bass": -27.232,
+        "high": -28.544,
+        "high_mid": -28.662,
+        "low_mid": -25.549,
+        "sub": -28.699
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-013",
+        "AC-AM-020",
+        "AC-AM-021"
+      ],
+      "cross_check": {
+        "integrated_lufs": -15.9985,
+        "lra_lu": 1.5829,
+        "true_peak_dbtp": -2.1369
+      },
+      "decoded_sample_count": 384000,
+      "design": {
+        "kind": "pink",
+        "target_lufs": -16.0
+      },
+      "duration_s": 8.0,
+      "expected_st_len_engine": 51,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -16.0,
+        "integrated_threshold_lufs": -26.0,
+        "lra_high_lufs": -15.9,
+        "lra_low_lufs": -16.0,
+        "lra_lu": 0.1,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": -15.887,
+            "st_index": 40,
+            "t_s": 4.0
+          }
+        ],
+        "true_peak_dbtp": -2.1,
+        "st_max_lufs": -15.867
+      },
+      "path": "album-loud-quiet-12/track_07.wav",
+      "sample_rate": 48000,
+      "sha256": "fe47794a688724c2fda2cb102f1fc6edc5a6c2b6e5aacb87cc25590b4436b080"
+    },
+    "track_08": {
+      "bands_scipy_dbfs": {
+        "bass": -27.683,
+        "high": -29.137,
+        "high_mid": -29.242,
+        "low_mid": -26.175,
+        "sub": -29.301
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-013",
+        "AC-AM-020",
+        "AC-AM-021"
+      ],
+      "cross_check": {
+        "integrated_lufs": -16.571,
+        "lra_lu": 9.3664,
+        "true_peak_dbtp": -3.0877
+      },
+      "decoded_sample_count": 384000,
+      "design": {
+        "kind": "gated2",
+        "target_lufs": -16.5
+      },
+      "duration_s": 8.0,
+      "expected_st_len_engine": 51,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -16.5,
+        "integrated_threshold_lufs": -26.5,
+        "lra_high_lufs": -14.2,
+        "lra_low_lufs": -22.2,
+        "lra_lu": 8.0,
+        "st_anchors": [
+          {
+            "name": "a",
+            "short_term_lufs": -14.214,
+            "st_index": 35,
+            "t_s": 3.5
+          },
+          {
+            "name": "b",
+            "short_term_lufs": -22.147,
+            "st_index": 75,
+            "t_s": 7.5
+          }
+        ],
+        "true_peak_dbtp": -3.1,
+        "st_max_lufs": -14.167
+      },
+      "path": "album-loud-quiet-12/track_08.wav",
+      "sample_rate": 48000,
+      "sha256": "86bc53df3f533849acb49a3207b0fb763667aad1e5264c4ccf7c7f4fc81977d0"
+    },
+    "track_09": {
+      "bands_scipy_dbfs": {
+        "bass": -19.792,
+        "high": -97.647,
+        "high_mid": -65.242,
+        "low_mid": -27.152,
+        "sub": -51.392
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-013",
+        "AC-AM-020",
+        "AC-AM-021"
+      ],
+      "cross_check": {
+        "integrated_lufs": -17.0105,
+        "lra_lu": 1.4064,
+        "true_peak_dbtp": -12.8092
+      },
+      "decoded_sample_count": 384000,
+      "design": {
+        "kind": "chord",
+        "target_lufs": -17.0
+      },
+      "duration_s": 8.0,
+      "expected_st_len_engine": 51,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -17.0,
+        "integrated_threshold_lufs": -27.0,
+        "lra_high_lufs": -17.0,
+        "lra_low_lufs": -17.0,
+        "lra_lu": 0.0,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": -16.97,
+            "st_index": 40,
+            "t_s": 4.0
+          }
+        ],
+        "true_peak_dbtp": -12.8,
+        "st_max_lufs": -16.97
+      },
+      "path": "album-loud-quiet-12/track_09.wav",
+      "sample_rate": 48000,
+      "sha256": "9ea9abba92c242a7e1ac0a1d78eefe46ae478406f8efc31a38179da795bbe637"
+    },
+    "track_10": {
+      "bands_scipy_dbfs": {
+        "bass": -29.111,
+        "high": -30.637,
+        "high_mid": -30.753,
+        "low_mid": -27.604,
+        "sub": -30.121
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-013",
+        "AC-AM-020",
+        "AC-AM-021"
+      ],
+      "cross_check": {
+        "integrated_lufs": -18.0458,
+        "lra_lu": 1.5192,
+        "true_peak_dbtp": -5.4955
+      },
+      "decoded_sample_count": 384000,
+      "design": {
+        "kind": "pink",
+        "target_lufs": -18.0
+      },
+      "duration_s": 8.0,
+      "expected_st_len_engine": 51,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -18.0,
+        "integrated_threshold_lufs": -28.0,
+        "lra_high_lufs": -18.0,
+        "lra_low_lufs": -18.0,
+        "lra_lu": 0.1,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": -18.002,
+            "st_index": 40,
+            "t_s": 4.0
+          }
+        ],
+        "true_peak_dbtp": -5.5,
+        "st_max_lufs": -17.944
+      },
+      "path": "album-loud-quiet-12/track_10.wav",
+      "sample_rate": 48000,
+      "sha256": "9909ef06e78d96a6ac37b94f6026b61482527fa316e30730c0c2b5a686499aac"
+    },
+    "track_11": {
+      "bands_scipy_dbfs": {
+        "bass": -31.07,
+        "high": -32.55,
+        "high_mid": -32.618,
+        "low_mid": -29.59,
+        "sub": -32.283
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-013",
+        "AC-AM-020",
+        "AC-AM-021"
+      ],
+      "cross_check": {
+        "integrated_lufs": -19.9867,
+        "lra_lu": 9.4637,
+        "true_peak_dbtp": -4.5776
+      },
+      "decoded_sample_count": 384000,
+      "design": {
+        "kind": "gated2",
+        "target_lufs": -20.0
+      },
+      "duration_s": 8.0,
+      "expected_st_len_engine": 51,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -20.0,
+        "integrated_threshold_lufs": -29.9,
+        "lra_high_lufs": -17.5,
+        "lra_low_lufs": -25.6,
+        "lra_lu": 8.1,
+        "st_anchors": [
+          {
+            "name": "a",
+            "short_term_lufs": -17.547,
+            "st_index": 35,
+            "t_s": 3.5
+          },
+          {
+            "name": "b",
+            "short_term_lufs": -25.592,
+            "st_index": 75,
+            "t_s": 7.5
+          }
+        ],
+        "true_peak_dbtp": -4.6,
+        "st_max_lufs": -17.542
+      },
+      "path": "album-loud-quiet-12/track_11.wav",
+      "sample_rate": 48000,
+      "sha256": "826192752795f7db16b0d8becd26cdcf7ee2db65a6311c69ee31a446e1510fba"
+    },
+    "track_12": {
+      "bands_scipy_dbfs": {
+        "bass": -26.793,
+        "high": -101.787,
+        "high_mid": -72.241,
+        "low_mid": -34.154,
+        "sub": -58.794
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-013",
+        "AC-AM-020",
+        "AC-AM-021"
+      ],
+      "cross_check": {
+        "integrated_lufs": -24.0126,
+        "lra_lu": 1.4151,
+        "true_peak_dbtp": -18.1116
+      },
+      "decoded_sample_count": 384000,
+      "design": {
+        "kind": "chord",
+        "target_lufs": -24.0
+      },
+      "duration_s": 8.0,
+      "expected_st_len_engine": 51,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -24.0,
+        "integrated_threshold_lufs": -34.0,
+        "lra_high_lufs": -24.0,
+        "lra_low_lufs": -24.0,
+        "lra_lu": 0.0,
+        "st_anchors": [
+          {
+            "name": "mid",
+            "short_term_lufs": -23.972,
+            "st_index": 40,
+            "t_s": 4.0
+          }
+        ],
+        "true_peak_dbtp": -18.1,
+        "st_max_lufs": -23.972
+      },
+      "path": "album-loud-quiet-12/track_12.wav",
+      "sample_rate": 48000,
+      "sha256": "df0e790e91706656cff3c5c50cfc2ef088e5611963b239ccef954a306b0e2c67"
+    },
+    "white_burst_stereo": {
+      "bands_scipy_dbfs": {
+        "bass": -31.022,
+        "high": -25.26,
+        "high_mid": -29.224,
+        "low_mid": -28.548,
+        "sub": -32.467
+      },
+      "channels": 2,
+      "covers_acs": [
+        "AC-AM-013",
+        "AC-AM-014"
+      ],
+      "cross_check": {
+        "integrated_lufs": -15.252,
+        "lra_lu": 7.998,
+        "true_peak_dbtp": 0.0261
+      },
+      "decoded_sample_count": 768000,
+      "design": {
+        "note": "R 128 compliance-style white-burst-over-pink-bed (AC-AM-013)"
+      },
+      "duration_s": 16.0,
+      "expected_st_len_engine": 131,
+      "format": "pcm_s16le",
+      "golden": {
+        "integrated_lufs": -15.2,
+        "integrated_threshold_lufs": -25.2,
+        "lra_high_lufs": -12.0,
+        "lra_low_lufs": -20.0,
+        "lra_lu": 7.9,
+        "st_anchors": [
+          {
+            "name": "bed_tail",
+            "short_term_lufs": -19.899,
+            "st_index": 115,
+            "t_s": 11.5
+          }
+        ],
+        "true_peak_dbtp": 0.0,
+        "st_max_lufs": -12.021
+      },
+      "path": "audio/white_burst_stereo.wav",
+      "sample_rate": 48000,
+      "sha256": "16d490bce48424184b78b45431b98e556218000e739c66ea7db0f89de533e5ba"
+    }
+  },
+  "generated_utc": "2026-12-11T22:36:12+00:00",
+  "invariants": [
+    {
+      "cites": [
+        "AC-AM-015"
+      ],
+      "detail": "TP=+2.10 dBTP",
+      "id": "square_tp_overshoot",
+      "passes": true
+    },
+    {
+      "cites": [
+        "AC-AM-013"
+      ],
+      "detail": "10k I=-16.70 - 1k I=-23.00 = +6.30 LU",
+      "id": "k_shelf_10k_vs_1k",
+      "passes": true
+    },
+    {
+      "cites": [
+        "AC-AM-018"
+      ],
+      "detail": "dominant -23.05 vs next -43.56 = 20.51 dB",
+      "id": "sub_dominance_40hz",
+      "passes": true
+    },
+    {
+      "cites": [
+        "AC-AM-018"
+      ],
+      "detail": "dominant -23.18 vs next -54.53 = 31.35 dB",
+      "id": "high_dominance_10k",
+      "passes": true
+    }
+  ],
+  "schema_version": 1,
+  "tolerances": {
+    "cross_check": {
+      "integrated_lufs": 0.1,
+      "lra_lu": "advisory",
+      "st_anchor_lufs": 0.2,
+      "true_peak_dbtp": "advisory"
+    },
+    "engine_vs_golden": {
+      "band_dbfs": 0.5,
+      "decoded_sample_count": 0,
+      "integrated_lufs": 0.1,
+      "lra_lu": 0.5,
+      "short_term_lufs": 0.1,
+      "true_peak_dbtp": 0.1
+    },
+    "regen": {
+      "byte_identical": true
+    }
+  },
+  "tool_versions": {
+    "ffmpeg": "ffmpeg version 8.0.1-full_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers",
+    "numpy": "2.5.4",
+    "pyloudnorm": "0.2.0",
+    "scipy": "1.18.1"
+  }
+}

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=MasterMultitracks
+Comment=Album loudness, true peak, tonal balance, and release studio
+Exec=mm-app
+Terminal=false
+Categories=AudioVideo;Audio;Music;
+Keywords=audio;mastering;loudness;lufs;album;

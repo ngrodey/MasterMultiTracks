@@ -1,0 +1,19 @@
+{
+  "cross_check": {
+    "integrated_lufs": 0.1,
+    "lra_lu": "advisory",
+    "st_anchor_lufs": 0.2,
+    "true_peak_dbtp": "advisory"
+  },
+  "engine_vs_golden": {
+    "band_dbfs": 0.5,
+    "decoded_sample_count": 0,
+    "integrated_lufs": 0.1,
+    "lra_lu": 0.5,
+    "short_term_lufs": 0.1,
+    "true_peak_dbtp": 0.1
+  },
+  "regen": {
+    "byte_identical": true
+  }
+}
